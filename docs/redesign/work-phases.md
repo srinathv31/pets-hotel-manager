@@ -60,8 +60,8 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P0 — Foundation
 
-- [ ] W0.1 — Install deps and update pnpm scripts
-- [ ] W0.2 — Cleanup scaffold and install missing shadcn primitives
+- [x] W0.1 — Install deps and update pnpm scripts
+- [x] W0.2 — Cleanup scaffold and install missing shadcn primitives
 
 ### P1 — Data layer
 

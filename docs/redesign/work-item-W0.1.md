@@ -82,14 +82,14 @@ data/
 
 ## Acceptance criteria
 
-- [ ] `pnpm install` completes without error on macOS
-- [ ] `package.json` contains `better-sqlite3`, `zod`, `@tanstack/react-table` in `dependencies`
-- [ ] `package.json` contains `@types/better-sqlite3`, `vitest`, `tsx` in `devDependencies`
-- [ ] `package.json` has `seed`, `seed:reset`, `test`, `test:watch` scripts
-- [ ] `.gitignore` ignores `data/` and `*.db`
-- [ ] `pnpm dev` still launches the dev server without runtime errors (the app shows the existing Demo page; cleanup is W0.2)
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `pnpm install` completes without error on macOS
+- [x] `package.json` contains `better-sqlite3`, `zod`, `@tanstack/react-table` in `dependencies`
+- [x] `package.json` contains `@types/better-sqlite3`, `vitest`, `tsx` in `devDependencies`
+- [x] `package.json` has `seed`, `seed:reset`, `test`, `test:watch` scripts
+- [x] `.gitignore` ignores `data/` and `*.db`
+- [x] `pnpm dev` still launches the dev server without runtime errors (the app shows the existing Demo page; cleanup is W0.2)
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 
