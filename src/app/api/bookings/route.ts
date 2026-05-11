@@ -22,7 +22,11 @@ export async function GET(request: NextRequest) {
 
     const parsed = BookingsQuerySchema.safeParse(rawParams);
     if (!parsed.success) {
-      return jsonError("Invalid query parameters", 400, parsed.error.flatten());
+      return jsonError(
+        "Invalid query parameters",
+        400,
+        z.flattenError(parsed.error),
+      );
     }
 
     const bookings = listBookings(parsed.data);
@@ -38,7 +42,11 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const parsed = CreateBookingSchema.safeParse(body);
     if (!parsed.success) {
-      return jsonError("Invalid booking payload", 400, parsed.error.flatten());
+      return jsonError(
+        "Invalid booking payload",
+        400,
+        z.flattenError(parsed.error),
+      );
     }
 
     // TODO: validate room availability

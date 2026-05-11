@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 import { listPets, createPet } from "@/lib/queries";
 import { CreatePetSchema } from "@/lib/schemas";
 import { jsonOk, jsonError } from "@/lib/api";
@@ -20,7 +21,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const parsed = CreatePetSchema.safeParse(body);
     if (!parsed.success) {
-      return jsonError("Invalid pet payload", 400, parsed.error.flatten());
+      return jsonError(
+        "Invalid pet payload",
+        400,
+        z.flattenError(parsed.error),
+      );
     }
     const pet = createPet(parsed.data);
     return jsonOk(pet, 201);

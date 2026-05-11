@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { jsonOk, jsonError } from "@/lib/api";
 import { getBooking, updateBooking, deleteBooking } from "@/lib/queries";
 import { UpdateBookingSchema } from "@/lib/schemas";
@@ -26,7 +27,11 @@ export async function PATCH(
     const body = await request.json().catch(() => null);
     const parsed = UpdateBookingSchema.safeParse(body);
     if (!parsed.success) {
-      return jsonError("Invalid booking payload", 400, parsed.error.flatten());
+      return jsonError(
+        "Invalid booking payload",
+        400,
+        z.flattenError(parsed.error),
+      );
     }
 
     // TODO: validate room availability
