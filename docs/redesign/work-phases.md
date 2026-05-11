@@ -65,8 +65,8 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P1 — Data layer
 
-- [ ] W1.1 — SQLite client, schema, migration runner, Zod schemas
-- [ ] W1.2 — Idempotent seed script
+- [x] W1.1 — SQLite client, schema, migration runner, Zod schemas
+- [x] W1.2 — Idempotent seed script
 
 ### P2 — API routes
 

@@ -120,15 +120,15 @@ Use `db.transaction(() => { ... })()` to wrap the wipe + insert so it's atomic.
 
 ## Acceptance criteria
 
-- [ ] `pnpm seed` runs to completion in under 2s on a clean DB
-- [ ] Running `pnpm seed` twice in a row produces no errors and no duplicate rows
-- [ ] `pnpm seed:reset` deletes `./data/pet-hotel.db`, re-seeds, and produces the same row counts
-- [ ] After seeding, querying `SELECT COUNT(*) FROM owners, pets, rooms, bookings` (joined separately) returns 15, 30, 8, 20
-- [ ] At least 1 booking has `check_in = today` (status `confirmed`) and at least 1 has `check_out = today` (status `checked_in`)
-- [ ] At least 3 bookings share a `room_id` on disjoint date ranges (verified by a quick `SELECT room_id, COUNT(*) FROM bookings GROUP BY room_id HAVING COUNT(*) >= 3`)
-- [ ] Pet `photo_url` is `NULL` for all 30 pets after seed (lazy-fetch, per rule 13)
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `pnpm seed` runs to completion in under 2s on a clean DB
+- [x] Running `pnpm seed` twice in a row produces no errors and no duplicate rows
+- [x] `pnpm seed:reset` deletes `./data/pet-hotel.db`, re-seeds, and produces the same row counts
+- [x] After seeding, querying `SELECT COUNT(*) FROM owners, pets, rooms, bookings` (joined separately) returns 15, 30, 8, 20
+- [x] At least 1 booking has `check_in = today` (status `confirmed`) and at least 1 has `check_out = today` (status `checked_in`)
+- [x] At least 3 bookings share a `room_id` on disjoint date ranges (verified by a quick `SELECT room_id, COUNT(*) FROM bookings GROUP BY room_id HAVING COUNT(*) >= 3`)
+- [x] Pet `photo_url` is `NULL` for all 30 pets after seed (lazy-fetch, per rule 13)
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 

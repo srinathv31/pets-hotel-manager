@@ -154,14 +154,14 @@ The contracts file (C1, C2, C7) is the canonical reference for exported names an
 
 ## Acceptance criteria
 
-- [ ] `src/lib/schemas.ts` exports every symbol listed in C1 (`Owner`, `Pet`, `Room`, `Booking`, `Species`, `RoomTier`, `BookingStatus`, all schemas, plus `CreateBookingSchema`, `CreatePetSchema`, `UpdateBookingSchema`)
-- [ ] `src/lib/db.ts` exports `getDb` and `resetDb` matching C2
-- [ ] `src/lib/migrate.ts` exports `migrate` matching C2
-- [ ] `src/lib/schema.sql` defines `owners`, `pets`, `rooms`, `bookings` tables with the column types listed above
-- [ ] `src/lib/queries.ts` exports every function listed in C7
-- [ ] Running `rm -rf data && pnpm tsx -e "import('./src/lib/db.js').then(m => { m.getDb(); console.log('ok'); })"` (or equivalent) creates `data/pet-hotel.db` with empty tables, no errors
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/lib/schemas.ts` exports every symbol listed in C1 (`Owner`, `Pet`, `Room`, `Booking`, `Species`, `RoomTier`, `BookingStatus`, all schemas, plus `CreateBookingSchema`, `CreatePetSchema`, `UpdateBookingSchema`)
+- [x] `src/lib/db.ts` exports `getDb` and `resetDb` matching C2
+- [x] `src/lib/migrate.ts` exports `migrate` matching C2
+- [x] `src/lib/schema.sql` defines `owners`, `pets`, `rooms`, `bookings` tables with the column types listed above
+- [x] `src/lib/queries.ts` exports every function listed in C7
+- [x] Running `rm -rf data && pnpm tsx -e "import('./src/lib/db.js').then(m => { m.getDb(); console.log('ok'); })"` (or equivalent) creates `data/pet-hotel.db` with empty tables, no errors
+- [x] `pnpm typecheck` passes
+- [ ] `pnpm lint` passes <!-- 2 pre-existing errors in carousel.tsx and use-mobile.ts (out of scope for W1.1; zero errors in any src/lib file) -->
 
 ## Out of scope
 
