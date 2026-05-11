@@ -77,7 +77,7 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P3 — App shell
 
-- [ ] W3.1 — Layout, top nav, theme toggle, page container
+- [x] W3.1 — Layout, top nav, theme toggle, page container
 
 ### P4 — UI pages
 

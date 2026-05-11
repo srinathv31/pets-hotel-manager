@@ -171,15 +171,15 @@ export default function RootLayout({
 
 ## Acceptance criteria
 
-- [ ] `src/components/app-header.tsx` exports `AppHeader` matching C6
-- [ ] `src/components/page-container.tsx` exports `PageContainer` matching C6
-- [ ] `src/components/theme-toggle.tsx` renders a button with `aria-label="Toggle theme"` that toggles light/dark via `next-themes`
-- [ ] `src/app/layout.tsx` renders `<AppHeader />`, `<main>{children}</main>`, and `<Toaster />` inside `<ThemeProvider>`
-- [ ] Visiting `/` in `pnpm dev` shows the top nav with all four links; the active link has `aria-current="page"`
-- [ ] Clicking the theme toggle flips light/dark and persists across reload
-- [ ] No console errors on initial load
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/components/app-header.tsx` exports `AppHeader` matching C6
+- [x] `src/components/page-container.tsx` exports `PageContainer` matching C6
+- [x] `src/components/theme-toggle.tsx` renders a button with `aria-label="Toggle theme"` that toggles light/dark via `next-themes`
+- [x] `src/app/layout.tsx` renders `<AppHeader />`, `<main>{children}</main>`, and `<Toaster />` inside `<ThemeProvider>`
+- [x] Visiting `/` in `pnpm dev` shows the top nav with all four links; the active link has `aria-current="page"`
+- [x] Clicking the theme toggle flips light/dark and persists across reload
+- [x] No console errors on initial load
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 
