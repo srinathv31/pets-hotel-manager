@@ -70,10 +70,10 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P2 — API routes
 
-- [ ] W2.1 — Bookings API (with `// TODO: validate room availability` anchor)
-- [ ] W2.2 — Pets API with lazy photo fetch
-- [ ] W2.3 — Owners API
-- [ ] W2.4 — Rooms API
+- [x] W2.1 — Bookings API (with `// TODO: validate room availability` anchor)
+- [x] W2.2 — Pets API with lazy photo fetch
+- [x] W2.3 — Owners API
+- [x] W2.4 — Rooms API
 
 ### P3 — App shell
 

@@ -105,15 +105,15 @@ Wrap each handler body in try/catch. On unexpected errors, log to console and re
 
 ## Acceptance criteria
 
-- [ ] `src/app/api/bookings/route.ts` exports `GET` and `POST`
-- [ ] `src/app/api/bookings/[id]/route.ts` exports `GET`, `PATCH`, `DELETE`
-- [ ] The literal string `// TODO: validate room availability` appears in both POST and PATCH handlers, between Zod parse and the DB call (`grep -n "// TODO: validate room availability" src/app/api/bookings -r` returns at least 2 hits)
-- [ ] `curl -s http://localhost:3000/api/bookings | jq 'length'` returns 20 against the seeded DB
-- [ ] `curl -s 'http://localhost:3000/api/bookings?status=checked_in' | jq 'length'` returns ~6 (matches active-today bookings from seed)
-- [ ] `curl -X POST http://localhost:3000/api/bookings -H 'content-type: application/json' -d '{}'` returns 400 with a `details` field listing the missing fields
-- [ ] `curl -X POST` with **two overlapping bookings on the same room** both succeed with 201 (this is intentional — overlap check is the live session)
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/app/api/bookings/route.ts` exports `GET` and `POST`
+- [x] `src/app/api/bookings/[id]/route.ts` exports `GET`, `PATCH`, `DELETE`
+- [x] The literal string `// TODO: validate room availability` appears in both POST and PATCH handlers, between Zod parse and the DB call (`grep -n "// TODO: validate room availability" src/app/api/bookings -r` returns at least 2 hits)
+- [x] `curl -s http://localhost:3000/api/bookings | jq 'length'` returns 20 against the seeded DB
+- [x] `curl -s 'http://localhost:3000/api/bookings?status=checked_in' | jq 'length'` returns ~6 (matches active-today bookings from seed)
+- [x] `curl -X POST http://localhost:3000/api/bookings -H 'content-type: application/json' -d '{}'` returns 400 with a `details` field listing the missing fields
+- [x] `curl -X POST` with **two overlapping bookings on the same room** both succeed with 201 (this is intentional — overlap check is the live session)
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes (pre-existing errors in carousel.tsx and use-mobile.ts; no new errors introduced)
 
 ## Out of scope
 

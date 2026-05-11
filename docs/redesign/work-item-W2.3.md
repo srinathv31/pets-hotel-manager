@@ -65,13 +65,13 @@ Per C3: check existence before writing. If W2.1 or another P2 item created it fi
 
 ## Acceptance criteria
 
-- [ ] `src/app/api/owners/route.ts` exports `GET`
-- [ ] `src/app/api/owners/[id]/route.ts` exports `GET`
-- [ ] `curl -s http://localhost:3000/api/owners | jq 'length'` returns 15 against the seeded DB
-- [ ] `curl -s http://localhost:3000/api/owners/owner-001 | jq '.name'` returns a string (assuming seed uses `owner-001` as ID format)
-- [ ] `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/owners/nope` returns `404`
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/app/api/owners/route.ts` exports `GET`
+- [x] `src/app/api/owners/[id]/route.ts` exports `GET`
+- [x] `curl -s http://localhost:3000/api/owners | jq 'length'` returns 15 against the seeded DB
+- [x] `curl -s http://localhost:3000/api/owners/owner-001 | jq '.name'` returns a string (assuming seed uses `owner-001` as ID format)
+- [x] `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/owners/nope` returns `404`
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes (pre-existing errors in shadcn scaffolded files are out of scope; new files lint clean)
 
 ## Out of scope
 

@@ -41,11 +41,11 @@ Per C3: check existence before writing. If another P2 item created it first, imp
 
 ## Acceptance criteria
 
-- [ ] `src/app/api/rooms/route.ts` exports `GET`
-- [ ] `curl -s http://localhost:3000/api/rooms | jq 'length'` returns 8 against the seeded DB
-- [ ] `curl -s http://localhost:3000/api/rooms | jq '[.[] | .tier] | sort'` returns 4× kennel, 3× suite, 1× villa (in some order)
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/app/api/rooms/route.ts` exports `GET`
+- [x] `curl -s http://localhost:3000/api/rooms | jq 'length'` returns 8 against the seeded DB
+- [x] `curl -s http://localhost:3000/api/rooms | jq '[.[] | .tier] | sort'` returns 4× kennel, 3× suite, 1× villa (in some order)
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 

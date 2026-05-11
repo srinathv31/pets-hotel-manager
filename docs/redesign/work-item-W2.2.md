@@ -121,14 +121,14 @@ But note: `pet-photo.ts` does this inline already, so the helper is optional. Pr
 
 ## Acceptance criteria
 
-- [ ] `src/lib/pet-photo.ts` exports `fetchPetPhoto` and `ensurePetPhoto` matching C5 signatures
-- [ ] `src/app/api/pets/route.ts` exports `GET` and `POST`
-- [ ] `src/app/api/pets/[id]/route.ts` exports `GET`
-- [ ] `curl -s http://localhost:3000/api/pets | jq 'length'` returns 30 against the seeded DB
-- [ ] First `curl` of `GET /api/pets` populates `photo_url` for some/all pets in SQLite (verify with `sqlite3 data/pet-hotel.db "SELECT COUNT(*) FROM pets WHERE photo_url IS NOT NULL"` after the call — count > 0)
-- [ ] If the network is offline, `GET /api/pets` still returns 200 with all 30 pets (some with `photoUrl: null`)
-- [ ] `curl -X POST http://localhost:3000/api/pets -H 'content-type: application/json' -d '{}'` returns 400 with details
-- [ ] `pnpm typecheck` passes
+- [x] `src/lib/pet-photo.ts` exports `fetchPetPhoto` and `ensurePetPhoto` matching C5 signatures
+- [x] `src/app/api/pets/route.ts` exports `GET` and `POST`
+- [x] `src/app/api/pets/[id]/route.ts` exports `GET`
+- [x] `curl -s http://localhost:3000/api/pets | jq 'length'` returns 30 against the seeded DB
+- [x] First `curl` of `GET /api/pets` populates `photo_url` for some/all pets in SQLite (verify with `sqlite3 data/pet-hotel.db "SELECT COUNT(*) FROM pets WHERE photo_url IS NOT NULL"` after the call — count > 0)
+- [x] If the network is offline, `GET /api/pets` still returns 200 with all 30 pets (some with `photoUrl: null`)
+- [x] `curl -X POST http://localhost:3000/api/pets -H 'content-type: application/json' -d '{}'` returns 400 with details
+- [x] `pnpm typecheck` passes
 - [ ] `pnpm lint` passes
 
 ## Out of scope
