@@ -1,0 +1,84 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: Style Overview
+        - generic [ref=e8]: Designers love packing quirky glyphs into test phrases. This is a preview of the typography styles.
+      - generic [ref=e10]:
+        - generic [ref=e13]: "--background"
+        - generic [ref=e16]: "--foreground"
+        - generic [ref=e19]: "--primary"
+        - generic [ref=e22]: "--secondary"
+        - generic [ref=e25]: "--muted"
+        - generic [ref=e28]: "--accent"
+        - generic [ref=e31]: "--border"
+        - generic [ref=e34]: "--chart-1"
+        - generic [ref=e37]: "--chart-2"
+        - generic [ref=e40]: "--chart-3"
+        - generic [ref=e43]: "--chart-4"
+        - generic [ref=e46]: "--chart-5"
+    - generic [ref=e49]:
+      - img [ref=e51]
+      - img [ref=e55]
+      - img [ref=e58]
+      - img [ref=e62]
+      - img [ref=e66]
+      - img [ref=e70]
+      - img [ref=e75]
+      - img [ref=e78]
+      - img [ref=e80]
+      - img [ref=e82]
+      - img [ref=e85]
+      - img [ref=e88]
+      - img [ref=e91]
+      - img [ref=e94]
+      - img [ref=e97]
+      - img [ref=e101]
+  - generic [ref=e106]:
+    - generic [ref=e107]:
+      - generic [ref=e108]:
+        - button "Button" [ref=e109]
+        - button "Secondary" [ref=e110]
+        - button "Outline" [ref=e111]
+        - button "Ghost" [ref=e112]
+      - generic [ref=e113]:
+        - generic [ref=e114]:
+          - generic [ref=e115]: Two-factor authentication
+          - paragraph [ref=e116]: Verify via email or phone number.
+        - button "Enable" [ref=e118]
+    - generic "Slider"
+    - generic [ref=e119]:
+      - group [ref=e120]:
+        - group [ref=e121]:
+          - textbox "Name" [ref=e122]
+          - group [ref=e123]:
+            - generic [ref=e124]:
+              - img
+      - group [ref=e125]:
+        - textbox "Message" [ref=e126]
+    - generic [ref=e127]:
+      - generic [ref=e128]:
+        - generic [ref=e129]: Badge
+        - generic [ref=e130]: Secondary
+        - generic [ref=e131]: Outline
+      - radiogroup [ref=e132]:
+        - radio [checked] [ref=e133]
+        - radio [checked]
+        - radio [ref=e136]
+        - radio
+      - generic [ref=e137]:
+        - checkbox [checked] [ref=e138]:
+          - generic:
+            - img
+        - checkbox [checked]
+        - checkbox [ref=e139]
+        - checkbox
+    - generic [ref=e140]:
+      - button "Alert Dialog" [ref=e141]:
+        - generic [ref=e142]: Alert Dialog
+      - group [ref=e143]:
+        - button "Button Group" [ref=e144]
+        - button [ref=e145]:
+          - img
+      - switch [checked] [ref=e146]
+      - checkbox [checked]

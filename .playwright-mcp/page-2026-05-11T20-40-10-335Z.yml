@@ -1,0 +1,87 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - generic [ref=e7]: Style Overview
+          - generic [ref=e8]: Designers love packing quirky glyphs into test phrases. This is a preview of the typography styles.
+        - generic [ref=e10]:
+          - generic [ref=e13]: "--background"
+          - generic [ref=e16]: "--foreground"
+          - generic [ref=e19]: "--primary"
+          - generic [ref=e22]: "--secondary"
+          - generic [ref=e25]: "--muted"
+          - generic [ref=e28]: "--accent"
+          - generic [ref=e31]: "--border"
+          - generic [ref=e34]: "--chart-1"
+          - generic [ref=e37]: "--chart-2"
+          - generic [ref=e40]: "--chart-3"
+          - generic [ref=e43]: "--chart-4"
+          - generic [ref=e46]: "--chart-5"
+      - generic [ref=e49]:
+        - img [ref=e51]
+        - img [ref=e55]
+        - img [ref=e58]
+        - img [ref=e62]
+        - img [ref=e66]
+        - img [ref=e70]
+        - img [ref=e75]
+        - img [ref=e78]
+        - img [ref=e80]
+        - img [ref=e82]
+        - img [ref=e85]
+        - img [ref=e88]
+        - img [ref=e91]
+        - img [ref=e94]
+        - img [ref=e97]
+        - img [ref=e101]
+    - generic [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]:
+          - button "Button" [ref=e109]
+          - button "Secondary" [ref=e110]
+          - button "Outline" [ref=e111]
+          - button "Ghost" [ref=e112]
+        - generic [ref=e113]:
+          - generic [ref=e114]:
+            - generic [ref=e115]: Two-factor authentication
+            - paragraph [ref=e116]: Verify via email or phone number.
+          - button "Enable" [ref=e118]
+      - generic "Slider" [ref=e119]
+      - generic [ref=e122]:
+        - group [ref=e123]:
+          - group [ref=e124]:
+            - textbox "Name" [ref=e125]
+            - group [ref=e126]:
+              - generic [ref=e127]:
+                - img
+        - group [ref=e128]:
+          - textbox "Message" [ref=e129]
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - generic [ref=e132]: Badge
+          - generic [ref=e133]: Secondary
+          - generic [ref=e134]: Outline
+        - radiogroup [ref=e135]:
+          - radio [checked] [ref=e136]
+          - radio [checked]
+          - radio [ref=e139]
+          - radio
+        - generic [ref=e140]:
+          - checkbox [checked] [ref=e141]:
+            - generic:
+              - img
+          - checkbox [checked]
+          - checkbox [ref=e142]
+          - checkbox
+      - generic [ref=e143]:
+        - button "Alert Dialog" [ref=e144]:
+          - generic [ref=e145]: Alert Dialog
+        - group [ref=e146]:
+          - button "Button Group" [ref=e147]
+          - button [ref=e148]:
+            - img
+        - switch [checked] [ref=e149]
+        - checkbox [checked]
+  - button "Open Next.js Dev Tools" [ref=e155] [cursor=pointer]:
+    - img [ref=e156]
