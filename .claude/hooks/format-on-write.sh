@@ -24,30 +24,16 @@ esac
 
 # Skip auto-generated files
 case "$FILE_PATH" in
-  */node_modules/*|*/dist/*|*/sqlite/migrations/*|*/supabase/migrations/*|*/.expo/*)
+  */node_modules/*|*/dist/*|*/.next/*|*/supabase/migrations/*)
     exit 0
     ;;
 esac
 
-# Determine project root to find prettier
-# IMPORTANT: jade-api check MUST come before jade/ check because
-# jade-api paths contain "/jade/" as a substring (e.g., .../jade/jade-api/src/foo.ts)
 PROJECT_DIR="$CLAUDE_PROJECT_DIR"
 
-if [[ "$FILE_PATH" == *"/jade-api/"* ]]; then
-  PRETTIER_DIR="$PROJECT_DIR/jade-api"
-elif [[ "$FILE_PATH" == *"/jade-db/"* ]]; then
-  PRETTIER_DIR="$PROJECT_DIR/jade-db"
-elif [[ "$FILE_PATH" == *"/jade/"* ]]; then
-  PRETTIER_DIR="$PROJECT_DIR/jade"
-else
-  # File is in the root — try jade/ as default
-  PRETTIER_DIR="$PROJECT_DIR/jade"
-fi
-
 # Run prettier (suppress errors — formatting is best-effort)
-if [ -f "$PRETTIER_DIR/node_modules/.bin/prettier" ]; then
-  "$PRETTIER_DIR/node_modules/.bin/prettier" --write "$FILE_PATH" >/dev/null 2>&1 || true
+if [ -f "$PROJECT_DIR/node_modules/.bin/prettier" ]; then
+  "$PROJECT_DIR/node_modules/.bin/prettier" --write "$FILE_PATH" >/dev/null 2>&1 || true
 fi
 
 exit 0

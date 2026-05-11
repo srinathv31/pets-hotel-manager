@@ -24,29 +24,19 @@ esac
 
 # Skip node_modules etc
 case "$FILE_PATH" in
-  */node_modules/*|*/dist/*|*/.expo/*)
+  */node_modules/*|*/dist/*|*/.next/*)
     exit 0
     ;;
 esac
 
 PROJECT_DIR="$CLAUDE_PROJECT_DIR"
 
-# Determine which project's ESLint to use
-# IMPORTANT: jade-api check MUST come before jade/ check (path substring issue)
-LINT_DIR=""
-if [[ "$FILE_PATH" == *"/jade-api/"* ]]; then
-  LINT_DIR="$PROJECT_DIR/jade-api"
-elif [[ "$FILE_PATH" == "$PROJECT_DIR/jade/"* ]]; then
-  LINT_DIR="$PROJECT_DIR/jade"
-fi
-
-# Exit if file isn't in a lintable project
-if [ -z "$LINT_DIR" ]; then
+if [ ! -f "$PROJECT_DIR/node_modules/.bin/eslint" ]; then
   exit 0
 fi
 
 # Run ESLint on the specific file
-LINT_OUTPUT=$("$LINT_DIR/node_modules/.bin/eslint" --no-warn-ignored --format compact "$FILE_PATH" 2>&1 || true)
+LINT_OUTPUT=$("$PROJECT_DIR/node_modules/.bin/eslint" --no-warn-ignored --format compact "$FILE_PATH" 2>&1 || true)
 
 # If there are errors/warnings, output them as additionalContext
 if [ -n "$LINT_OUTPUT" ] && echo "$LINT_OUTPUT" | grep -qE '(Error|Warning)' 2>/dev/null; then
