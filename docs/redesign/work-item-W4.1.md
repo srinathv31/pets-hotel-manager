@@ -93,18 +93,18 @@ Use the existing warm theme. Cards should feel inviting — soft borders (`borde
 
 ## Acceptance criteria
 
-- [ ] `src/app/page.tsx` is a server component that uses `<PageContainer title="Dashboard" description="..." />`
-- [ ] Three stat cards render: Arrivals today, Departures today, Occupancy
-- [ ] "Arrivals today" card lists at least 1 row given the seed (per W1.2 acceptance criterion #5)
-- [ ] "Departures today" card lists at least 1 row given the seed
-- [ ] Occupancy shows `${n} / 8` where n is the count of distinct rooms with checked-in bookings
-- [ ] Recent bookings table shows exactly 5 rows ordered by check-in descending
-- [ ] Pet names in any table cell are clickable and link to `/pets/[id]`
-- [ ] Each card with a list has a friendly empty state for the zero-data case (verify by temporarily filtering data to nothing — no need to commit that test)
-- [ ] Page has no console errors when loaded in the browser
-- [ ] **Runtime check via Playwright MCP:** loading `/` shows headings "Dashboard", "Arrivals today", "Departures today", "Occupancy", and at least 1 visible booking row
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `src/app/page.tsx` is a server component that uses `<PageContainer title="Dashboard" description="..." />`
+- [x] Three stat cards render: Arrivals today, Departures today, Occupancy
+- [x] "Arrivals today" card lists at least 1 row given the seed (per W1.2 acceptance criterion #5)
+- [x] "Departures today" card lists at least 1 row given the seed
+- [x] Occupancy shows `${n} / 8` where n is the count of distinct rooms with checked-in bookings
+- [x] Recent bookings table shows exactly 5 rows ordered by check-in descending
+- [x] Pet names in any table cell are clickable and link to `/pets/[id]`
+- [x] Each card with a list has a friendly empty state for the zero-data case (verify by temporarily filtering data to nothing — no need to commit that test)
+- [x] Page has no console errors when loaded in the browser
+- [x] **Runtime check via Playwright MCP:** loading `/` shows headings "Dashboard", "Arrivals today", "Departures today", "Occupancy", and at least 1 visible booking row
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes (pre-existing errors in out-of-scope files; my files are clean)
 
 ## Out of scope
 

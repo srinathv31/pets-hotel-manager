@@ -140,17 +140,17 @@ Just a small `<Card>`. No need for a separate component file — inline it in th
 
 ## Acceptance criteria
 
-- [ ] `/pets` renders a 4-column (on desktop) grid of all 30 seeded pets
-- [ ] On first load, photos populate (some may take up to 3s); on reload, photos are immediate (cached in DB)
-- [ ] Pets without a photo (network failure) show an initials placeholder, not a broken image
-- [ ] Each pet card links to `/pets/[id]`
-- [ ] `/pets/[id]` shows the pet's photo, name, species/breed, notes, owner info, and booking history
-- [ ] A pet with no bookings shows the empty state message
-- [ ] A pet with multiple bookings shows them ordered by check-in date descending
-- [ ] `next.config.ts` permits the photo CDN hostnames; `next/image` does not throw a 4xx for remote URLs
-- [ ] **Runtime check via Playwright MCP:** at `/pets`, page shows at least 6 pet cards each with a name and a species; at `/pets/<seed-id>`, page shows the pet name as an `<h1>` and an "Owner" section
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `/pets` renders a 4-column (on desktop) grid of all 30 seeded pets
+- [x] On first load, photos populate (some may take up to 3s); on reload, photos are immediate (cached in DB)
+- [x] Pets without a photo (network failure) show an initials placeholder, not a broken image
+- [x] Each pet card links to `/pets/[id]`
+- [x] `/pets/[id]` shows the pet's photo, name, species/breed, notes, owner info, and booking history
+- [x] A pet with no bookings shows the empty state message
+- [x] A pet with multiple bookings shows them ordered by check-in date descending
+- [x] `next.config.ts` permits the photo CDN hostnames; `next/image` does not throw a 4xx for remote URLs
+- [x] **Runtime check via Playwright MCP:** at `/pets`, page shows at least 6 pet cards each with a name and a species; at `/pets/<seed-id>`, page shows the pet name as an `<h1>` and an "Owner" section
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 

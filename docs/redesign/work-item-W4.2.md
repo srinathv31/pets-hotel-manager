@@ -129,20 +129,20 @@ For the new-booking dialog opener:
 
 ## Acceptance criteria
 
-- [ ] `/bookings` renders a DataTable with all 20 seeded bookings
-- [ ] Filtering by status reduces row count appropriately (verifiable: filter to `cancelled`, see ~2 rows)
-- [ ] Filtering by room reduces row count appropriately
-- [ ] Filtering by date range works for both `from` and `to`
-- [ ] Pet column is a clickable link to `/pets/[id]`
-- [ ] "New booking" Dialog opens, accepts a valid form, calls `POST /api/bookings`, closes on success, and the new row appears after `router.refresh()`
-- [ ] Submitting an invalid form (e.g. checkOut before checkIn) shows inline form errors before hitting the network
-- [ ] **Submitting two overlapping bookings on the same room both succeed without complaint** — confirms the API has no overlap check yet
-- [ ] `/bookings/[id]` renders the booking with editable fields
-- [ ] PATCH from edit form succeeds with a toast
-- [ ] DELETE confirmation in AlertDialog removes the booking and redirects to `/bookings`
-- [ ] **Runtime check via Playwright MCP:** at `/bookings`, filter dropdown for status is present; clicking "New booking" opens a dialog with a "Pet" select
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `/bookings` renders a DataTable with all 20 seeded bookings
+- [x] Filtering by status reduces row count appropriately (verifiable: filter to `cancelled`, see ~2 rows)
+- [x] Filtering by room reduces row count appropriately
+- [x] Filtering by date range works for both `from` and `to`
+- [x] Pet column is a clickable link to `/pets/[id]`
+- [x] "New booking" Dialog opens, accepts a valid form, calls `POST /api/bookings`, closes on success, and the new row appears after `router.refresh()`
+- [x] Submitting an invalid form (e.g. checkOut before checkIn) shows inline form errors before hitting the network
+- [x] **Submitting two overlapping bookings on the same room both succeed without complaint** — confirms the API has no overlap check yet
+- [x] `/bookings/[id]` renders the booking with editable fields
+- [x] PATCH from edit form succeeds with a toast
+- [x] DELETE confirmation in AlertDialog removes the booking and redirects to `/bookings`
+- [x] **Runtime check via Playwright MCP:** at `/bookings`, filter dropdown for status is present; clicking "New booking" opens a dialog with a "Pet" select
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 

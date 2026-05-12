@@ -70,15 +70,15 @@ There's always 8 rooms in the seed, so the page never renders empty. Skip the pa
 
 ## Acceptance criteria
 
-- [ ] `/rooms` renders 8 cards (4 kennel, 3 suite, 1 villa)
-- [ ] Cards are ordered villa → suite → kennel
-- [ ] Rooms with a `checked_in` booking that includes today show the pet name and the check-out date
-- [ ] Rooms without a current booking show "Available"
-- [ ] Pet name on an occupied room links to `/pets/[id]`
-- [ ] Tier is rendered as a colored Badge differentiating villa / suite / kennel
-- [ ] **Runtime check via Playwright MCP:** at `/rooms`, page shows 8 room name headings; at least one shows "Available" and at least one shows "Currently hosting"
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
+- [x] `/rooms` renders 8 cards (4 kennel, 3 suite, 1 villa)
+- [x] Cards are ordered villa → suite → kennel
+- [x] Rooms with a `checked_in` booking that includes today show the pet name and the check-out date
+- [x] Rooms without a current booking show "Available"
+- [x] Pet name on an occupied room links to `/pets/[id]`
+- [x] Tier is rendered as a colored Badge differentiating villa / suite / kennel
+- [x] **Runtime check via Playwright MCP:** at `/rooms`, page shows 8 room name headings; at least one shows "Available" and at least one shows "Currently hosting"
+- [x] `pnpm typecheck` passes
+- [x] `pnpm lint` passes
 
 ## Out of scope
 

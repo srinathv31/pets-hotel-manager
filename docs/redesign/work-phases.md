@@ -81,10 +81,10 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P4 — UI pages
 
-- [ ] W4.1 — Dashboard (`/`)
-- [ ] W4.2 — Bookings list + detail (`/bookings`, `/bookings/[id]`)
-- [ ] W4.3 — Pets list + detail (`/pets`, `/pets/[id]`)
-- [ ] W4.4 — Rooms list (`/rooms`)
+- [x] W4.1 — Dashboard (`/`)
+- [x] W4.2 — Bookings list + detail (`/bookings`, `/bookings/[id]`)
+- [x] W4.3 — Pets list + detail (`/pets`, `/pets/[id]`)
+- [x] W4.4 — Rooms list (`/rooms`)
 
 ### P5 — Workshop assets
 

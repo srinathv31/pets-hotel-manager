@@ -7,7 +7,11 @@ async function fetchWithTimeout(url: string): Promise<Response> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await fetch(url, { signal: ctrl.signal });
+    // cache: "no-store" opts out of Next.js persistent fetch caching so each
+    // call hits the remote API independently (no cross-request deduplication).
+    // The AbortController signal additionally opts out of within-render-pass
+    // memoization per the Next.js fetch docs.
+    return await fetch(url, { signal: ctrl.signal, cache: "no-store" });
   } finally {
     clearTimeout(t);
   }
