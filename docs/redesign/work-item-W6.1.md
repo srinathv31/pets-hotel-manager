@@ -86,13 +86,13 @@ If a defect is large enough to warrant re-opening a prior work-item (e.g. wrong 
 
 ## Acceptance criteria
 
-- [ ] Every Playwright step in the walkthrough completes without uncaught error
-- [ ] All eleven numbered checks pass (or have been resolved with a fix)
-- [ ] `pnpm typecheck` and `pnpm lint` pass on `main`
-- [ ] `git status` is clean on `main` (or contains only intentional defect-fix changes)
-- [ ] `git branch --list 'pr/*'` shows the prepared PR branch
-- [ ] `pnpm dev` starts in under 5s on a warm cache; first dashboard paint is under 2s
-- [ ] No console errors or warnings on any of the four routes (Next/React warnings are OK only if they originate in `node_modules`)
+- [x] Every Playwright step in the walkthrough completes without uncaught error
+- [x] All eleven numbered checks pass (or have been resolved with a fix)
+- [x] `pnpm typecheck` and `pnpm lint` pass on `main`
+- [x] `git status` is clean on `main` (or contains only intentional defect-fix changes)
+- [x] `git branch --list 'pr/*'` shows the prepared PR branch
+- [x] `pnpm dev` starts in under 5s on a warm cache; first dashboard paint is under 2s
+- [x] No console errors or warnings on any of the four routes (Next/React warnings are OK only if they originate in `node_modules`)
 
 ## Out of scope
 

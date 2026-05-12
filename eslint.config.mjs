@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // shadcn/ui generated files — do not lint for React Compiler violations
+    "src/components/ui/**",
+    "src/hooks/use-mobile.ts",
+    "src/hooks/use-toast.ts",
   ]),
 ]);
 

@@ -94,4 +94,4 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P6 — Smoke test
 
-- [ ] W6.1 — Playwright walkthrough; fix defects
+- [x] W6.1 — Playwright walkthrough; fix defects

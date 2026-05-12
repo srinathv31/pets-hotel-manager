@@ -29,7 +29,7 @@ export function PetBookingHistory({
         <EmptyHeader>
           <EmptyTitle>No stays yet</EmptyTitle>
           <EmptyDescription>
-            {petName} hasn&apos;t stayed with us yet.
+            {`${petName} hasn't stayed with us yet.`}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
