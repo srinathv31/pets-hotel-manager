@@ -88,9 +88,9 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 
 ### P5 — Workshop assets
 
-- [ ] W5.1 — AI instructions (AGENTS.md update, .github/copilot-instructions.md, .github/prompts/\*)
-- [ ] W5.2 — Pre-seeded PR branch `pr/add-booking-notes` with three intentional rough edges
-- [ ] W5.3 — Workshop docs (agenda, prompts, fallback, pocketbook, README)
+- [x] W5.1 — AI instructions (AGENTS.md update, .github/copilot-instructions.md, .github/prompts/\*)
+- [x] W5.2 — Pre-seeded PR branch `pr/add-booking-notes` with three intentional rough edges
+- [x] W5.3 — Workshop docs (agenda, prompts, fallback, pocketbook, README)
 
 ### P6 — Smoke test
 

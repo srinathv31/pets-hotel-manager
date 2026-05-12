@@ -184,14 +184,14 @@ Full replacement (the existing README is the create-next-app boilerplate). Inclu
 
 ## Acceptance criteria
 
-- [ ] `docs/session-1-agenda.md` exists; has six segment sections matching the table; each segment has Objective / Run / Watch for / Time-budget warning subsections
-- [ ] `docs/session-1-prompts.md` exists; has 5–7 numbered prompt sections each with Mode / Prompt (fenced) / Expected output / Followup
-- [ ] `docs/session-1-fallback.md` exists; has rehearsed outputs for at least three prompts; has a fully-written `## PR review spoilers` section enumerating all three rough edges from W5.2
-- [ ] `pocketbook.md` exists at repo root; sections present per the brief; total length ≤ 100 lines
-- [ ] `README.md` no longer contains "create-next-app" copy; contains pnpm-only commands; contains the verify checklist and pre-session homework
-- [ ] No file in this item references `npm install` or `npm run` (per rule 15)
-- [ ] All five new/edited files render cleanly in a Markdown viewer (no broken fences, no orphan links)
-- [ ] `pnpm format` produces no diff after running
+- [x] `docs/session-1-agenda.md` exists; has six segment sections matching the table; each segment has Objective / Run / Watch for / Time-budget warning subsections
+- [x] `docs/session-1-prompts.md` exists; has 5–7 numbered prompt sections each with Mode / Prompt (fenced) / Expected output / Followup
+- [x] `docs/session-1-fallback.md` exists; has rehearsed outputs for at least three prompts; has a fully-written `## PR review spoilers` section enumerating all three rough edges from W5.2
+- [x] `pocketbook.md` exists at repo root; sections present per the brief; total length ≤ 100 lines
+- [x] `README.md` no longer contains "create-next-app" copy; contains pnpm-only commands; contains the verify checklist and pre-session homework
+- [x] No file in this item references `npm install` or `npm run` (per rule 15)
+- [x] All five new/edited files render cleanly in a Markdown viewer (no broken fences, no orphan links)
+- [x] `pnpm format` produces no diff after running
 
 ## Out of scope
 

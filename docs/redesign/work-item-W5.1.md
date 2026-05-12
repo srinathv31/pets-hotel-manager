@@ -159,14 +159,14 @@ Already contains `@AGENTS.md` on a single line. **Do not modify.** Claude Code's
 
 ## Acceptance criteria
 
-- [ ] `AGENTS.md` still contains the original nextjs-agent-rules block, unmodified
-- [ ] `AGENTS.md` has new sections for project overview, tech stack, run instructions, structure, coding conventions, DB conventions, testing conventions, and the plan-mode directive
-- [ ] The plan-mode directive contains the words "Present a plan. Wait for approval. Then implement."
-- [ ] `.github/copilot-instructions.md` exists, is ≤ 200 words, references `AGENTS.md`, and contains the plan-mode directive
-- [ ] `.github/prompts/write-pr-description.prompt.md` exists with `mode: agent` frontmatter
-- [ ] `.github/prompts/review-this-diff.prompt.md` exists with `mode: agent` frontmatter
-- [ ] `CLAUDE.md` is unchanged (still `@AGENTS.md`)
-- [ ] `pnpm format` produces no diff after running
+- [x] `AGENTS.md` still contains the original nextjs-agent-rules block, unmodified
+- [x] `AGENTS.md` has new sections for project overview, tech stack, run instructions, structure, coding conventions, DB conventions, testing conventions, and the plan-mode directive
+- [x] The plan-mode directive contains the words "Present a plan. Wait for approval. Then implement."
+- [x] `.github/copilot-instructions.md` exists, is ≤ 200 words, references `AGENTS.md`, and contains the plan-mode directive
+- [x] `.github/prompts/write-pr-description.prompt.md` exists with `mode: agent` frontmatter
+- [x] `.github/prompts/review-this-diff.prompt.md` exists with `mode: agent` frontmatter
+- [x] `CLAUDE.md` is unchanged (still `@AGENTS.md`)
+- [x] `pnpm format` produces no diff after running
 
 ## Out of scope
 

@@ -115,15 +115,15 @@ W5.2 does **not** edit `docs/session-1-fallback.md`. The PR-review spoilers cont
 
 ## Acceptance criteria
 
-- [ ] Branch `pr/add-booking-notes` exists locally (verify: `git branch --list 'pr/*'`)
-- [ ] On that branch, `src/components/pets/upcoming-bookings.tsx` exists and contains the null-deref bug at the `next.checkIn` line
-- [ ] On that branch, the icon button in `BookingRow` has no `aria-label`
-- [ ] On that branch, `src/app/pets/[id]/page.tsx` calls `listBookings()` and filters in JS by `petId`
-- [ ] On that branch, `pnpm typecheck` and `pnpm lint` pass (the rough edges are runtime / a11y / perf — not type errors)
-- [ ] On that branch, `pnpm dev` boots and `/pets/[id]` for a pet with upcoming bookings renders without errors
-- [ ] On that branch, `/pets/[id]` for a pet with zero upcoming bookings throws the expected runtime error (verify in browser console)
-- [ ] Working tree is back on `main` after the item completes
-- [ ] No changes whatsoever on `main` from this item — all edits live on the `pr/add-booking-notes` branch only
+- [x] Branch `pr/add-booking-notes` exists locally (verify: `git branch --list 'pr/*'`)
+- [x] On that branch, `src/components/pets/upcoming-bookings.tsx` exists and contains the null-deref bug at the `next.checkIn` line
+- [x] On that branch, the icon button in `BookingRow` has no `aria-label`
+- [x] On that branch, `src/app/pets/[id]/page.tsx` calls `listBookings()` and filters in JS by `petId`
+- [x] On that branch, `pnpm typecheck` and `pnpm lint` pass (the rough edges are runtime / a11y / perf — not type errors)
+- [x] On that branch, `pnpm dev` boots and `/pets/[id]` for a pet with upcoming bookings renders without errors
+- [x] On that branch, `/pets/[id]` for a pet with zero upcoming bookings throws the expected runtime error (verify in browser console)
+- [x] Working tree is back on `main` after the item completes
+- [x] No changes whatsoever on `main` from this item — all edits live on the `pr/add-booking-notes` branch only
 
 ## Out of scope
 
