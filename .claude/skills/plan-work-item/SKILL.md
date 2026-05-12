@@ -72,7 +72,7 @@ Be specific. `useCmsForm(): { data: CmsRecord; loading: boolean }` not "a hook t
 
 Each brief follows this template:
 
-````
+```
 # Wx.y — <one-line goal>
 
 **Phase:** Px
@@ -112,7 +112,7 @@ Execution agents are expected to match it verbatim.
 ## Out of scope
 - <explicit guardrail — what this item must not touch>
 - <bullet per guardrail>
-````
+```
 
 Each work-item must have:
 
