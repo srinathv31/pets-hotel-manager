@@ -87,7 +87,7 @@ If you created a brand-new route, add it (and the interactions that exercise it)
 
 ### Final acceptance walk-through
 
-Walk through the brief's **Acceptance criteria** checkbox-by-checkbox and confirm each one. Only flip checkboxes whose criteria you actually verified — no checking by faith. For UI items, run `pnpm dev` and exercise the page in a browser via Playwright MCP one last time end-to-end; type checks pass ≠ feature works. The liveness gate must be green (exit 0) for every route this item touches before any box is checked.
+Walk through the brief's **Acceptance criteria** checkbox-by-checkbox and confirm each one. Only flip checkboxes whose criteria you actually verified — no checking by faith. Each box you check must have a concrete artifact behind it: the command and its real output, the screenshot, or the `file:line` — not an assumption that it probably works. For UI items, run `pnpm dev` and exercise the page in a browser via Playwright MCP one last time end-to-end; type checks pass ≠ feature works. The liveness gate must be green (exit 0) for every route this item touches before any box is checked.
 
 ## 5. Mark the work-item complete
 

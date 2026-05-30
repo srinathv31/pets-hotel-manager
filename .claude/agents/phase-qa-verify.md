@@ -21,6 +21,7 @@ Follow the `phase-qa` skill at `.claude/skills/phase-qa/SKILL.md`. The skill wil
 4. Run `pnpm exec tsc --noEmit` and `pnpm build` at the integration level (skip lint).
 5. Take a smoke screenshot of each major touched surface — watch for regressions, not exhaustive drift.
 6. Flag any new defects you spot during the smoke pass. New defects in verify mode are higher-priority than minor drift — they indicate the fix-pass had side effects.
+7. Before returning, run `pnpm qa-check docs/redesign/phase-<id>-qa-pass<N>.md` on the pass file you wrote. Every `FIXED` / `STILL BROKEN` verdict must cite the `file:line` you read and the screenshot you took; every quote must be verbatim from its cited source. Exit 1 means a citation is missing or a quote is confabulated — fix the report before handing off.
 
 **Do not** re-run integration seam probes, the full battery of runtime acceptance criteria, or exhaustive visual diff. The thorough pass already covered those, and re-running them is where the cost goes without finding new bugs. The liveness gate and static checks are the exception — they are cheap and run every pass. Verify mode is otherwise lightweight and targeted by design.
 
@@ -28,6 +29,7 @@ Follow the `phase-qa` skill at `.claude/skills/phase-qa/SKILL.md`. The skill wil
 
 - **Read-only** with respect to production code. The only files you write are the defect list at `docs/redesign/phase-<id>-qa-pass<N>.md` and screenshots under `docs/redesign/phase-<id>-qa-pass<N>-screenshots/`. Do not touch anything under `src/`, `app/`, `lib/`, `components/`.
 - **Use Playwright MCP.** Say `use playwright mcp` before the first browser action.
+- **Evidence-or-reject.** Each verdict cites the source `file:line` you verified and the screenshot path you captured; a bare `FIXED` is not acceptable. Quote sources verbatim and cite them — never reconstruct a quote from memory. `pnpm qa-check` enforces this mechanically before you hand off.
 - **Trust the prior pass.** Don't re-derive the full contract surface, the architectural rule list, or the full set of acceptance criteria. The prior pass file is your map.
 - **Severity discipline.** Tier defect detail by severity per the skill. Minor defects get one paragraph.
 - **Be efficient.** This is Sonnet for a reason — the verification work is mechanical (does the change at line X exist, does the runtime symptom still appear). Don't pad the report with thorough-pass-style reasoning; the prior pass has that.

@@ -119,6 +119,7 @@ Each work-item must have:
 
 - At least one runtime acceptance criterion if the item produces UI
 - A liveness acceptance criterion if the item produces UI — every interactive control must open and leave the route responsive (`pnpm liveness` exits 0). Rendering is not the same claim as responsiveness.
+- Acceptance criteria phrased so each is checkable against an artifact — a command and its output, a `file:line`, a screenshot, or a gate's exit code — never a subjective "looks right." Downstream, both the executor and QA must be able to cite proof, not assert.
 - An explicit out-of-scope section — silence here is a planning failure
 - A clear list of files it creates and edits, used to detect cross-item file conflicts
 

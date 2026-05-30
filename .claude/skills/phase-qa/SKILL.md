@@ -16,6 +16,28 @@ Verify mode exists because re-running the full battery after a fix-pass is mostl
 
 **The liveness gate runs in BOTH modes and is never skipped.** It is cheap (~25s for a handful of routes) and catches a failure class — frozen/unresponsive pages — that no other leg sees. "Trust the prior pass" applies to contracts and architectural rules, never to liveness: a fix-pass can freeze a page that was live before.
 
+## Evidence discipline (every claim in this report cites ground truth)
+
+This skill produces a report full of claims, and a report that lies is worse than no report — it certifies a broken phase as shippable. This harness has already shipped two confabulations: a `/bookings` page certified `0 critical … ready to advance` with no artifact, and an audit that quoted a `useMemo` lint warning and an agent line ("the MCP server is wedged") that **do not exist** in the transcripts it cited. Treat your own output as untrusted until it cites ground truth. Three rules govern every pass, in both modes:
+
+1. **Evidence-or-reject.** Every load-bearing claim — a `PASS`, a `FIXED`, a `ready to advance`, a defect's `Observed` — cites a re-runnable artifact: a command **and its real output**, a `file:line`, or a screenshot path that exists on disk. A bare assertion is not a result; it is a hypothesis, and it does not gate progress.
+2. **Quotes are verbatim and sourced.** When you quote a file, transcript, lint line, or console message, paste it exactly and cite the source on the next line so the claim can be re-verified mechanically:
+
+   > export const dynamic = "force-dynamic";
+   > — src/app/bookings/page.tsx:5
+
+   Never reconstruct a quote from memory or paraphrase into quotation marks. A plausible-sounding quote is the easiest thing to fabricate and the hardest to catch by eye.
+
+3. **No tooling-excuse without a positive control.** "The tool is broken / it's a Playwright/Radix limitation / the MCP server is wedged" is a conclusion you may reach only **after** a positive control proves the tool works right now on a healthy subject. The liveness gate (§3b) is that control for browser hangs. A `curl` 200 is never evidence of client-side health. Absent a positive control, a hang is an app failure, not a tooling failure.
+
+**Self-check before you hand off.** Run the report through the mechanical checker:
+
+```bash
+pnpm qa-check docs/redesign/phase-<id>-qa.md      # or the phase-<id>-qa-pass<N>.md you wrote
+```
+
+It verifies that every cited screenshot / `file:line` resolves on disk and that every file-attributed quote actually appears in that file — the same ~150-line check that catches a fabricated quote by grep. Exit `1` means a citation is missing or a quote is confabulated: **fix the report before returning it.** Add `--strict` to also fail on bare verdicts and unverifiable (transcript/URL) quotes. The checker is `scripts/qa-report-check.mjs`; a clean run is part of your deliverable, not an optional extra.
+
 ## 1. Pick up the phase and detect mode
 
 - Read `docs/redesign/work-phases.md` and identify every work-item belonging to the assigned phase ID.
@@ -202,6 +224,7 @@ If everything is critical, nothing is. Reserve critical for actual blockers.
 
 **Counts:** N critical · N major · N minor (N total).
 **Recommendation:** <ready to advance | needs fix-pass before advancing to P<next>>
+**qa-check:** <clean | the citation/quote violations you fixed before handing off> — `pnpm qa-check` on this file
 
 [static-check summary table]
 [liveness gate summary: per-route PASS/FROZEN + gate exit code]
@@ -218,6 +241,7 @@ If everything is critical, nothing is. Reserve critical for actual blockers.
 
 **Counts:** <prior-defect-resolution counts> · <new-defect counts>
 **Recommendation:** <ready to advance | needs fix-pass <N>>
+**qa-check:** <clean | the citation/quote violations you fixed before handing off> — `pnpm qa-check` on this file
 
 ## Liveness gate
 
@@ -254,6 +278,7 @@ Return to the orchestrator:
 - Path to the report file
 - One-sentence summary: `Phase Px ready to advance` or `N defects need fixing — see <path>`
 - Liveness gate result: PASS, or the routes that came back FROZEN
+- `qa-check` result: clean, or the citation/quote violations you found and fixed in your own report before returning it
 - Coverage notes if any acceptance criteria couldn't be Playwright-validated, or any phase routes the liveness gate's `ROUTES` array doesn't yet cover
 
 If your defect list is empty, say so explicitly — the orchestrator needs that signal to decide whether to advance or run another iteration.
