@@ -4,8 +4,10 @@
 evidence. The goal is a workflow that catches these failure _classes_ on **any** project, portable to
 GitHub Copilot later.
 
-**Status:** analysis + one artifact built (`scripts/liveness-gate.mjs`). **No workflow wiring done
-yet** — the skill/agent edits below are the plan, pending approval.
+**Status:** both backbones built, validated, and **wired into the skills/agents.** Backbone A —
+`scripts/liveness-gate.mjs` (`pnpm liveness`). Backbone B — `scripts/qa-report-check.mjs`
+(`pnpm qa-check`). Remaining work is the mechanical guards and orchestration-reliability steps in the
+roadmap below (#5–#9).
 
 ---
 
@@ -18,14 +20,15 @@ Two independent failure modes, each its own **backbone** for the fix:
   `lint`/`typecheck`/`build` green, server healthy). The agent has **no sense organ for
   responsiveness**, and the freeze _also_ stalls Playwright, so it got misread as "a Playwright
   limitation" and **certified `0 critical … ready to advance`.** → Fixed by a mechanical liveness gate
-  that **drives interactions** and probes responsiveness out-of-band. **Built & validated.**
+  that **drives interactions** and probes responsiveness out-of-band. **Built, validated, and wired.**
 
 - **Backbone B — Verification (agent-claim truth).** Agent _reports_ lie too. The freeze was certified
   working with no artifact. And when we ran a 10-agent audit of the chat history to check all this, the
   audit **itself confabulated** evidence — quoting a `useMemo` lint warning and agent lines like "the
   MCP server is wedged" that **do not exist in the transcripts**. → Fixed by an evidence-or-reject
-  discipline: no load-bearing claim gates progress without a re-runnable artifact. **Designed, not yet
-  wired.**
+  discipline: no load-bearing claim gates progress without a re-runnable artifact, including the QA
+  agents' own reports — `scripts/qa-report-check.mjs` greps every cited quote and artifact against
+  ground truth. **Built and wired.**
 
 Both backbones are one principle applied twice: **don't trust a single self-reported channel — verify
 against ground truth.** Backbone A applies it to the running app; Backbone B applies it to what agents
@@ -227,16 +230,17 @@ the cited smoking gun does not.
 
 ---
 
-## Sequencing (when we move to wiring — not yet started)
+## Sequencing
 
-1. **Finish Backbone A** — wire `pnpm liveness` into `work-item` (before "done") + `phase-qa`
+1. ✅ **DONE — Backbone A** — `pnpm liveness` wired into `work-item` (before "done") + `phase-qa`
    (liveness leg, FROZEN = CRITICAL, never skipped) + the **drive-every-control** coverage rule (#3).
-   _Highest leverage, lowest effort — gate already exists._
-2. **Backbone B core** — evidence-or-reject + quote-integrity + the tooling-excuse rule (#2, #4) into
-   the `phase-qa` skill/agent. _The trust layer._
-3. **Mechanical guards** — phase-complete guard (#6), hook self-test (#7), lint ignore-list split (#8).
+   _Highest leverage, lowest effort — gate already existed._
+2. ✅ **DONE — Backbone B core** — evidence-or-reject + quote-integrity + the tooling-excuse rule
+   (#2, #4) wired into the `phase-qa` skill/agents and the executor/planner, backed by the
+   `pnpm qa-check` self-check. _The trust layer._
+3. ⬜ **Mechanical guards** — phase-complete guard (#6), hook self-test (#7), lint ignore-list split (#8).
    _Cheap, high-ROI, mostly settings/scripts._
-4. **Orchestration reliability** — subagent heartbeat + phase-exists / independent-QA guards (#5, #9).
+4. ⬜ **Orchestration reliability** — subagent heartbeat + phase-exists / independent-QA guards (#5, #9).
    _Most design work; do last._
 
 ### Skill/agent edits (Backbone A, step 1 detail)
