@@ -44,3 +44,13 @@ next-env.d.ts
 data/
 *.db
 *.db-journal
+
+# images
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# playwright
+.playwright-mcp/
+
