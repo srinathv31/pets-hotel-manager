@@ -6,8 +6,9 @@ GitHub Copilot later.
 
 **Status:** both backbones built, validated, and **wired into the skills/agents.** Backbone A —
 `scripts/liveness-gate.mjs` (`pnpm liveness`). Backbone B — `scripts/qa-report-check.mjs`
-(`pnpm qa-check`). Remaining work is the mechanical guards and orchestration-reliability steps in the
-roadmap below (#5–#9).
+(`pnpm qa-check`). Remaining work is the orchestration-reliability tier (#5, #9) in the
+roadmap below — the mechanical guards (#6–#8) are now built and wired too (`pnpm phase-guard`,
+`pnpm hook-selftest`, and the lint hook with teeth).
 
 ---
 
@@ -238,8 +239,12 @@ the cited smoking gun does not.
 2. ✅ **DONE — Backbone B core** — evidence-or-reject + quote-integrity + the tooling-excuse rule
    (#2, #4) wired into the `phase-qa` skill/agents and the executor/planner, backed by the
    `pnpm qa-check` self-check. _The trust layer._
-3. ⬜ **Mechanical guards** — phase-complete guard (#6), hook self-test (#7), lint ignore-list split (#8).
-   _Cheap, high-ROI, mostly settings/scripts._
+3. ✅ **DONE — Mechanical guards** — phase-complete guard (#6, `pnpm phase-guard`: no phase is
+   complete without a passing `phase-<id>-qa.md`), hook self-test (#7, `pnpm hook-selftest`: catches a
+   dead/no-op hook) + the `lint-check.sh` hook rewritten with teeth (errors block via exit 2, warnings
+   surface as additionalContext). #8's scaffold split was already present in `eslint.config.mjs`; what
+   was missing — wired now — is the discipline that any non-scaffold lint finding is real, never
+   dismissed as "scaffold/pre-existing" noise. _Cheap, high-ROI, mostly settings/scripts._
 4. ⬜ **Orchestration reliability** — subagent heartbeat + phase-exists / independent-QA guards (#5, #9).
    _Most design work; do last._
 
