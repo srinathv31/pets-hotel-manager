@@ -35,6 +35,7 @@ Return to the orchestrator:
 - Defect count by severity (critical / major / minor)
 - Path to `docs/redesign/phase-<id>-qa.md`
 - One-sentence summary: `Phase Px ready to advance` or `N defects need fixing — see <path>`
+- After writing the report, run `pnpm phase-guard <id>` — it confirms the phase is now guarded (all items `[x]` + the report passes `qa-check`). The orchestrator gates advancement on it; report green or the gap that keeps it unguarded.
 - Coverage notes: which acceptance criteria were verified via Playwright MCP vs HTTP-only (if any)
 
 If Playwright MCP is unavailable, stop and report it as a blocker.

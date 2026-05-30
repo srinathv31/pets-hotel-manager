@@ -14,6 +14,7 @@ Each `docs/redesign/work-item-*.md` file is a self-contained brief built to be t
 - Read every file/section the **Inputs to read before writing code** block points at — those are mandatory context, not optional.
 - If the brief lists `docs/redesign/contracts.md` as an input, treat it as load-bearing. The contracts file pins the typed surfaces between work-items; if the brief and contracts disagree on a shape, the contracts file wins and you stop to ask. Producer items must implement the contract verbatim; consumer items must call it verbatim.
 - Verify dependencies are merged. If the brief lists `Depends on: WX.Y`, confirm that work-item is checked off in `docs/redesign/work-phases.md` → **Progress checklist**. If it isn't, stop and tell the user.
+- Confirm the safety hooks are alive: run `pnpm hook-selftest` once at the start of a session. It feeds the lint/format hooks a known-bad fixture and fails if a hook is dead — a copied-but-no-op hook gives you zero inline protection while looking installed. If it reports a dead hook, tell the orchestrator before relying on inline lint/format.
 
 ## 2. Understand the plan, then pause if anything is unclear
 
@@ -51,7 +52,7 @@ pnpm typecheck
 pnpm test:run
 ```
 
-If a check fails, fix the underlying issue and re-run. Don't bypass with `// eslint-disable` or `as any` unless the brief explicitly allows it.
+If a check fails, fix the underlying issue and re-run. Don't bypass with `// eslint-disable` or `as any` unless the brief explicitly allows it. Scaffold is excluded at the eslint-config level (`eslint.config.mjs` `globalIgnores`: `src/components/ui/**` plus the listed shadcn hooks), so **any lint finding on a non-scaffold file is real** — never wave it off as "scaffold" or "pre-existing" noise. The `lint-check.sh` hook enforces this live: it blocks (exit 2) on errors and surfaces warnings as context. Fix the cause; don't silence the rule.
 
 ### Runtime verification with Playwright MCP
 
@@ -97,7 +98,7 @@ Once every acceptance criterion is satisfied AND lint / typecheck / tests / Play
 2. In the **Progress checklist** section, find the row for this work-item ID and flip `- [ ]` to `- [x]`.
 3. Commit the work-item changes and the checklist tick together — downstream agents read this file to verify dependencies, so an unticked-but-merged item will block them.
 
-If you finished a phase's last item, **don't** advance to the next phase yourself — phases are merge barriers. Leave that call to the user.
+If you finished a phase's last item, **don't** advance to the next phase yourself — phases are merge barriers. Leave that call to the user. Flipping the last `[x]` does not make a phase _complete_: the orchestrator runs `pnpm phase-guard`, which refuses any phase whose items are all checked but which has no passing `phase-<id>-qa.md` on disk. Your tick is necessary but not sufficient.
 
 ## What this skill does not cover
 

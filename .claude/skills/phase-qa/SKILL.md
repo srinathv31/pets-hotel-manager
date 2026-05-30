@@ -279,6 +279,7 @@ Return to the orchestrator:
 - One-sentence summary: `Phase Px ready to advance` or `N defects need fixing — see <path>`
 - Liveness gate result: PASS, or the routes that came back FROZEN
 - `qa-check` result: clean, or the citation/quote violations you found and fixed in your own report before returning it
+- `phase-guard` readiness: this report is the artifact `pnpm phase-guard <id>` requires before a phase can be called complete. Run it after writing the report to confirm the phase is now guarded (all items `[x]` + this report passes `qa-check`); report green, or the gap that keeps it unguarded.
 - Coverage notes if any acceptance criteria couldn't be Playwright-validated, or any phase routes the liveness gate's `ROUTES` array doesn't yet cover
 
 If your defect list is empty, say so explicitly — the orchestrator needs that signal to decide whether to advance or run another iteration.

@@ -55,7 +55,7 @@ This file is the orchestrator's map. It contains three sections:
 
 **Phase table** — one row per phase. Each row lists the phase ID, what the phase delivers, and which work-item IDs belong to it. Mark each work-item as `parallel` or `sequential` within its phase. Sequential items list their `Depends on:` predecessors.
 
-**Progress checklist** — one `- [ ] Wx.y` line per work-item, grouped by phase. Execution agents flip these to `- [x]` when their item is done. The orchestrator reads this to verify dependencies before starting downstream phases.
+**Progress checklist** — one `- [ ] Wx.y` line per work-item, grouped by phase. Execution agents flip these to `- [x]` when their item is done. The orchestrator reads this to verify dependencies before starting downstream phases. A phase counts as complete only when every item is `- [x]` **and** a passing `docs/redesign/phase-<id>-qa.md` exists on disk — the orchestrator enforces this with `pnpm phase-guard` before advancing, so an all-checked phase with no QA artifact stays blocked.
 
 ## 5. Produce `docs/redesign/contracts.md`
 
