@@ -54,3 +54,7 @@ data/
 # playwright
 .playwright-mcp/
 
+# claude code local runtime artifacts
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
