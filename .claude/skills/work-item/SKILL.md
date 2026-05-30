@@ -62,17 +62,32 @@ Start the app (`pnpm dev` or the project's equivalent) and explicitly say **"use
 For each runtime acceptance criterion in the brief:
 
 1. Navigate to the relevant route
-2. Drive the interaction the criterion describes (click, type, hover, keyboard nav)
+2. Drive the interaction the criterion describes (click, type, hover, keyboard nav) — **actually open every interactive control you added (combobox, filter, dialog, dropdown, date-picker), don't just confirm it renders.** A rendered control that freezes the page when opened passes a presence check and fails a real user.
 3. Take a screenshot and verify the rendered state matches the design source referenced in the brief
 4. If the brief includes a reference JSX or template snippet, the rendered output should match it visually — not just structurally
+
+**DOM rendered ≠ page works.** Code that typechecks, lints, and renders a full DOM can still freeze the main thread on interaction. If a Playwright action hangs or times out, treat it as a candidate app-freeze, not a tooling glitch — confirm with the liveness gate below before moving on.
 
 If Playwright MCP isn't configured for this project, stop and tell the user. Don't proxy the validation through a code-shape check, and don't skip it. Either the project gets MCP configured or the work-item's runtime criteria need to be downgraded by the planner — that's a call for the user, not the executor.
 
 For backend-only or pure-utility work-items with no runtime acceptance criteria, skip this step. The brief itself tells you whether runtime checks apply.
 
+### Liveness gate (any work-item that touches a UI route)
+
+Before marking a UI work-item complete, run the liveness gate on the routes you touched:
+
+```bash
+pnpm dev &      # ensure the app is serving
+pnpm liveness   # scripts/liveness-gate.mjs — loads each route, drives its interactive surfaces, re-probes responsiveness
+```
+
+Exit `0` = all routes stayed responsive; proceed. Exit `1` = a route went unresponsive (`FROZEN`) — that is a real defect in your work, **fix it before completing the item**; do not attribute it to Playwright/Radix/tooling. Exit `2` = probe error (re-run); exit `3` = Chrome/`playwright-core` missing (report to the orchestrator).
+
+If you created a brand-new route, add it (and the interactions that exercise it) to the `ROUTES` array in `scripts/liveness-gate.mjs` so the gate actually drives it — the gate only catches a freeze on an interaction it drives. This is the one allowed edit outside your brief's file list; mention it in your summary.
+
 ### Final acceptance walk-through
 
-Walk through the brief's **Acceptance criteria** checkbox-by-checkbox and confirm each one. Only flip checkboxes whose criteria you actually verified — no checking by faith. For UI items, run `pnpm dev` and exercise the page in a browser via Playwright MCP one last time end-to-end; type checks pass ≠ feature works.
+Walk through the brief's **Acceptance criteria** checkbox-by-checkbox and confirm each one. Only flip checkboxes whose criteria you actually verified — no checking by faith. For UI items, run `pnpm dev` and exercise the page in a browser via Playwright MCP one last time end-to-end; type checks pass ≠ feature works. The liveness gate must be green (exit 0) for every route this item touches before any box is checked.
 
 ## 5. Mark the work-item complete
 

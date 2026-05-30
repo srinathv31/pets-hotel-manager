@@ -9,10 +9,12 @@ This skill validates a completed phase end-to-end and produces a structured defe
 
 The skill operates in two modes:
 
-- **Thorough mode** — first QA pass on a phase. Full battery: static checks (typecheck + build), runtime checks of every acceptance criterion, integration seam probes for every contract, visual diff against the design source.
-- **Verify mode** — second or later pass on a phase, after fixes have been applied. Targeted: verifies the specific defects from the prior pass at source and runtime, runs typecheck + build, takes a smoke screenshot of each major touched surface, watches for regressions on touched surfaces only.
+- **Thorough mode** — first QA pass on a phase. Full battery: static checks (typecheck + build), the liveness gate, runtime checks of every acceptance criterion, integration seam probes for every contract, visual diff against the design source.
+- **Verify mode** — second or later pass on a phase, after fixes have been applied. Targeted: the liveness gate, verifies the specific defects from the prior pass at source and runtime, runs typecheck + build, takes a smoke screenshot of each major touched surface, watches for regressions on touched surfaces only.
 
 Verify mode exists because re-running the full battery after a fix-pass is mostly redundant — contract surfaces haven't changed, architectural rules don't get re-violated by a fix, and most prior acceptance criteria don't need re-verification. The cost saving is ~50% per pass while preserving the most important guard: that previously-flagged defects actually got fixed and didn't regress nearby surfaces.
+
+**The liveness gate runs in BOTH modes and is never skipped.** It is cheap (~25s for a handful of routes) and catches a failure class — frozen/unresponsive pages — that no other leg sees. "Trust the prior pass" applies to contracts and architectural rules, never to liveness: a fix-pass can freeze a page that was live before.
 
 ## 1. Pick up the phase and detect mode
 
@@ -65,6 +67,26 @@ pnpm build
 
 Capture any failures verbatim — they go in the defect list. In verify mode, build/typecheck failures are critical defects (the fix-pass broke the integration).
 
+## 3b. Liveness gate (both modes — never skipped)
+
+A page can render a complete DOM, log zero console errors, build clean, and serve healthy — and still be **frozen**: unresponsive to interaction because the main thread is pegged. The accessibility snapshot, console, and network log do not encode responsiveness, so this failure class is invisible to every other leg of this skill. Worse, a frozen page also stalls Playwright MCP, so the symptom reads as a tooling problem. The liveness gate is the only detector that does not share the app's failure mode.
+
+Run it before the Playwright-driven legs:
+
+```bash
+pnpm dev &           # or the project's equivalent; ensure the app is serving
+pnpm liveness        # scripts/liveness-gate.mjs — loads each route, DRIVES each interactive surface, re-probes responsiveness
+```
+
+- **Exit 0 (PASS)** — every route stayed responsive through its interactions. Proceed.
+- **Exit 1 (FAIL)** — at least one route went unresponsive (`FROZEN`). **Each `FROZEN` verdict is a CRITICAL `liveness` defect.** Record the route, the interaction that froze it, and the gate's JSON output as evidence.
+- **Exit 2 (INCONCLUSIVE)** — the probe itself errored (not a freeze). Investigate and re-run; do not record as FROZEN.
+- **Exit 3 (setup error)** — Chrome/`playwright-core` missing. Report as a blocker.
+
+If the project has no `liveness` script yet, the gate is `scripts/liveness-gate.mjs` — its `ROUTES` array lists each route plus the interactions that exercise it. If routes added in this phase aren't covered by that array, note the coverage gap in your report; the gate only catches a freeze on an interaction it actually drives.
+
+**A `FROZEN` verdict is never downgraded to "a Playwright/Radix limitation."** The gate re-probes responsiveness _after_ each action precisely to disambiguate: an action that times out but leaves the page responsive is tooling flakiness; an action after which the page is unresponsive is a real app freeze. Trust the gate's verdict over any tooling rationalization.
+
 ## 4. Runtime / verification checks via Playwright MCP
 
 Start the app (`pnpm dev` or the project's equivalent). Explicitly say `use playwright mcp` before the first browser action.
@@ -74,14 +96,18 @@ Start the app (`pnpm dev` or the project's equivalent). Explicitly say `use play
 For every runtime acceptance criterion across every work-item in the phase:
 
 1. Navigate to the relevant route
-2. Drive the interaction the criterion describes
+2. Drive the interaction the criterion describes — **actually open every interactive control (combobox, filter, dialog, dropdown, date-picker), don't just confirm it's present.** A rendered-but-frozen control passes a presence check and fails a real user. The worst failures hide behind the first click.
 3. Screenshot to `docs/redesign/phase-<id>-qa-screenshots/<descriptive-filename>.png`
 4. Verify rendered state matches what the criterion specifies
 5. Record pass/fail per criterion, with the screenshot path as evidence
 
-If Playwright MCP is unavailable, stop and report it as a blocker. Do not proxy runtime validation through code-shape checks — that defeats the purpose.
+**DOM rendered ≠ page works.** If a Playwright action hangs or times out, that is a candidate liveness defect — re-run the liveness gate (§3b) on that route to disambiguate app-freeze from tooling. Never attribute a hang to tooling without that positive control, and never proxy runtime validation through a code-shape check or a `curl` 200 (a server-side 200 cannot detect a client-side freeze).
+
+If Playwright MCP is genuinely unavailable (not merely hung on one page), stop and report it as a blocker.
 
 ### Verify mode
+
+The liveness gate (§3b) already ran for this mode too — fold any `FROZEN` verdicts into the new-defects section as CRITICAL before doing the per-defect probes below.
 
 For each defect in your verification list, do two probes:
 
@@ -128,7 +154,7 @@ For phase-blocking issues and spec mismatches — static-check failures, broken 
 
 **Severity:** critical | major
 **Likely originating work-item(s):** Wx.y, Wx.z
-**Type:** static-check | runtime-criterion | integration-seam | visual-drift
+**Type:** liveness | static-check | runtime-criterion | integration-seam | visual-drift
 **Screenshot:** docs/redesign/phase-<id>-qa-screenshots/<filename>.png
 
 ### Observed
@@ -161,7 +187,7 @@ No separate sections, no screenshot unless the visual is the only viable way to 
 
 ### Severity guidance
 
-- **Critical** — phase doesn't work. Static-check failures, broken integration seams, runtime criteria that fail entirely. The phase cannot ship in this state.
+- **Critical** — phase doesn't work. Liveness failures (a route freezes on interaction), static-check failures, broken integration seams, runtime criteria that fail entirely. The phase cannot ship in this state.
 - **Major** — phase works but doesn't match spec. Visual drift, partial criterion failures, missing interaction states. The phase functions but is wrong.
 - **Minor** — cosmetic or edge-case. The phase could ship without this fix.
 
@@ -178,6 +204,7 @@ If everything is critical, nothing is. Reserve critical for actual blockers.
 **Recommendation:** <ready to advance | needs fix-pass before advancing to P<next>>
 
 [static-check summary table]
+[liveness gate summary: per-route PASS/FROZEN + gate exit code]
 [runtime probe summary table]
 [integration-seam probe summary table]
 [screenshots index]
@@ -191,6 +218,10 @@ If everything is critical, nothing is. Reserve critical for actual blockers.
 
 **Counts:** <prior-defect-resolution counts> · <new-defect counts>
 **Recommendation:** <ready to advance | needs fix-pass <N>>
+
+## Liveness gate
+
+[per-route PASS/FROZEN + gate exit code — runs in verify mode too, never skipped]
 
 ## Fix-pass verification
 
@@ -209,7 +240,7 @@ If everything is critical, nothing is. Reserve critical for actual blockers.
 [index of screenshots, one per touched surface]
 ```
 
-Verify mode skips the static-check summary table, full runtime probe table, and integration-seam table — those are inherited from the thorough pass.
+Verify mode skips the full runtime probe table and integration-seam table — those are inherited from the thorough pass. It does **not** skip the static-check or liveness-gate summaries — both run every pass.
 
 If there are zero defects in either mode, write that explicitly at the top: `**No defects found. Phase Px is ready to advance.**`
 
@@ -222,7 +253,8 @@ Return to the orchestrator:
 - Defect count by severity, separating prior-defect verification from new defects in verify mode
 - Path to the report file
 - One-sentence summary: `Phase Px ready to advance` or `N defects need fixing — see <path>`
-- Coverage notes if any acceptance criteria couldn't be Playwright-validated
+- Liveness gate result: PASS, or the routes that came back FROZEN
+- Coverage notes if any acceptance criteria couldn't be Playwright-validated, or any phase routes the liveness gate's `ROUTES` array doesn't yet cover
 
 If your defect list is empty, say so explicitly — the orchestrator needs that signal to decide whether to advance or run another iteration.
 

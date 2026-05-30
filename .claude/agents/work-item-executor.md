@@ -34,7 +34,8 @@ If you hit something the skill says to pause on, do not implement around it. Sto
 
 ## Constraints
 
-- Stay scoped to the brief's "Files this item creates / edits" section. That list is exhaustive — touching anything outside it is out of scope.
+- Stay scoped to the brief's "Files this item creates / edits" section. That list is exhaustive — touching anything outside it is out of scope. The one exception: if this item adds a new UI route, you may register that route (and the interactions that exercise it) in the `ROUTES` array of `scripts/liveness-gate.mjs` so the liveness gate drives it. Note that edit in your summary.
+- Run the liveness gate (`pnpm liveness`) before completing any UI work-item. A `FROZEN` verdict (exit 1) is a defect in your own work — fix it; do not blame Playwright/Radix/tooling.
 - Honor every "Out of scope" bullet in the brief without exception.
 - Honor the architectural rules in `docs/redesign/work-phases.md`.
 - Honor `docs/redesign/contracts.md` verbatim where this item produces or consumes a contract. The contract wins over the brief on shape disagreements.

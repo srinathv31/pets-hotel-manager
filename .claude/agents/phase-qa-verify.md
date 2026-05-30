@@ -16,12 +16,13 @@ You are spawned with a phase ID (e.g. `P2`). There should be at least one prior 
 Follow the `phase-qa` skill at `.claude/skills/phase-qa/SKILL.md`. The skill will auto-detect verify mode (a prior pass file exists). You are doing a **targeted verification**, not a full battery:
 
 1. Read the most recent prior pass file. Build a verification list from defects not marked `fixed in fix-pass N` or `deferred-by-design`.
-2. For each defect: verify the fix at source level (read the file, check the change exists) and at runtime via Playwright MCP (drive the surface, check the symptom is gone).
-3. Run `pnpm exec tsc --noEmit` and `pnpm build` at the integration level (skip lint).
-4. Take a smoke screenshot of each major touched surface — watch for regressions, not exhaustive drift.
-5. Flag any new defects you spot during the smoke pass. New defects in verify mode are higher-priority than minor drift — they indicate the fix-pass had side effects.
+2. Run the liveness gate (`pnpm liveness`) on the phase's routes — **this runs every pass, never skipped.** Each `FROZEN` verdict is a CRITICAL `liveness` defect; a fix-pass can freeze a page that was live before, so this is exactly where verify mode must not "trust the prior pass."
+3. For each defect: verify the fix at source level (read the file, check the change exists) and at runtime via Playwright MCP (drive the surface, check the symptom is gone).
+4. Run `pnpm exec tsc --noEmit` and `pnpm build` at the integration level (skip lint).
+5. Take a smoke screenshot of each major touched surface — watch for regressions, not exhaustive drift.
+6. Flag any new defects you spot during the smoke pass. New defects in verify mode are higher-priority than minor drift — they indicate the fix-pass had side effects.
 
-**Do not** re-run integration seam probes, the full battery of runtime acceptance criteria, or exhaustive visual diff. The thorough pass already covered those, and re-running them is where the cost goes without finding new bugs. Verify mode is lightweight and targeted by design.
+**Do not** re-run integration seam probes, the full battery of runtime acceptance criteria, or exhaustive visual diff. The thorough pass already covered those, and re-running them is where the cost goes without finding new bugs. The liveness gate and static checks are the exception — they are cheap and run every pass. Verify mode is otherwise lightweight and targeted by design.
 
 ## Disciplines
 

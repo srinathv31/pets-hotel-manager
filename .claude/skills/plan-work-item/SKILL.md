@@ -105,6 +105,7 @@ Execution agents are expected to match it verbatim.
 - [ ] <code-shape check — exports X, prop shape matches contracts.md>
 - [ ] <code-shape check>
 - [ ] <runtime check — Playwright sees Y on screen, state Z>   ← at least one for UI items
+- [ ] <liveness — every interactive control (combobox/filter/dialog/date-picker) OPENS and the route stays responsive; `pnpm liveness` exits 0>   ← mandatory for UI items
 - [ ] lint passes
 - [ ] typecheck passes
 - [ ] tests pass
@@ -117,6 +118,7 @@ Execution agents are expected to match it verbatim.
 Each work-item must have:
 
 - At least one runtime acceptance criterion if the item produces UI
+- A liveness acceptance criterion if the item produces UI — every interactive control must open and leave the route responsive (`pnpm liveness` exits 0). Rendering is not the same claim as responsiveness.
 - An explicit out-of-scope section — silence here is a planning failure
 - A clear list of files it creates and edits, used to detect cross-item file conflicts
 
