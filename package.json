@@ -14,7 +14,8 @@
     "seed:reset": "tsx src/lib/seed.ts --reset",
     "test": "vitest run",
     "test:watch": "vitest",
-    "liveness": "node scripts/liveness-gate.mjs"
+    "liveness": "node scripts/liveness-gate.mjs",
+    "qa-check": "node scripts/qa-report-check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
