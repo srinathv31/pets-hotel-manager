@@ -29,7 +29,13 @@ PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 ESLINT="$PROJECT_DIR/node_modules/.bin/eslint"
 [ -x "$ESLINT" ] || exit 0 # eslint genuinely absent → nothing to gate
 
-LINT_JSON=$("$ESLINT" --no-warn-ignored --format json "$FILE_PATH" 2>/dev/null || echo "[]")
+# NOTE: do NOT use `|| echo "[]"` here. ESLint exits non-zero whenever it finds problems
+# (exit 1) — the exact case we care about — and `--format json` still prints a valid array on
+# stdout. Appending "[]" on non-zero would corrupt that JSON and make the parser below silently
+# bail (exit 0), i.e. a dead hook for every flagged file. Ignore the exit code; default to "[]"
+# only when stdout is genuinely empty (e.g. a fatal eslint crash).
+LINT_JSON=$("$ESLINT" --no-warn-ignored --format json "$FILE_PATH" 2>/dev/null)
+[ -z "$LINT_JSON" ] && LINT_JSON="[]"
 
 python3 - "$FILE_PATH" "$LINT_JSON" <<'PY'
 import sys, json, os
