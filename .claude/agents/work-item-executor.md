@@ -18,6 +18,27 @@ You are spawned with one of:
 
 Follow the `work-item` skill at `.claude/skills/work-item/SKILL.md` end-to-end. The skill is your operating procedure — do not deviate from it.
 
+## Heartbeat — keep your status file current
+
+So the orchestrator can tell "still working" from "wedged" without guessing, maintain a status file at `docs/redesign/.status/<your-work-item-id>.json` throughout your run. Create the directory if it doesn't exist. Shape:
+
+```json
+{
+  "id": "W4.2",
+  "state": "running",
+  "startedAt": <unix-ms at dispatch>,
+  "lastBeat": <unix-ms, bumped at each milestone>,
+  "step": "implementing the data-table",
+  "criteriaDone": ["exports match contract", "typecheck"],
+  "filesTouched": ["src/components/bookings/bookings-data-table.tsx"],
+  "note": "blocked on contracts.md BookingRow mismatch (only if state=blocked)"
+}
+```
+
+- Write it with `state: "running"` as your first action, then **bump `lastBeat` and update `step`** at each milestone (after reading inputs, after the first edit, before/after verification). A missing beat past the staleness window makes the orchestrator treat you as stuck and replace you — so beat regularly.
+- Keep `criteriaDone` and `filesTouched` accurate: if you die or hang, a replacement subagent resumes from them instead of restarting. This is the resumable handoff.
+- Set `state: "done"` when every acceptance criterion is green and the checklist is ticked, or `state: "blocked"` with a `note` when you pause to ask. The orchestrator polls these via `pnpm subagent-status`.
+
 For inline defect briefs (no formal work-item file), you still follow the same skill structure: read the defect, locate the affected files via the originating work-item's brief and `contracts.md`, implement the fix, run validation including Playwright MCP for any runtime defects. Skip skill steps that don't apply (e.g. there's no separate brief file to read; the inline description is the brief).
 
 ## Output

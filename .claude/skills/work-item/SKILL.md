@@ -15,6 +15,7 @@ Each `docs/redesign/work-item-*.md` file is a self-contained brief built to be t
 - If the brief lists `docs/redesign/contracts.md` as an input, treat it as load-bearing. The contracts file pins the typed surfaces between work-items; if the brief and contracts disagree on a shape, the contracts file wins and you stop to ask. Producer items must implement the contract verbatim; consumer items must call it verbatim.
 - Verify dependencies are merged. If the brief lists `Depends on: WX.Y`, confirm that work-item is checked off in `docs/redesign/work-phases.md` → **Progress checklist**. If it isn't, stop and tell the user.
 - Confirm the safety hooks are alive: run `pnpm hook-selftest` once at the start of a session. It feeds the lint/format hooks a known-bad fixture and fails if a hook is dead — a copied-but-no-op hook gives you zero inline protection while looking installed. If it reports a dead hook, tell the orchestrator before relying on inline lint/format.
+- Start your heartbeat: write `docs/redesign/.status/<id>.json` with `state: "running"` (see the work-item-executor agent for the shape) and bump its `lastBeat`/`step` as you progress. This is how the orchestrator distinguishes a working subagent from a hung one without a human having to ask.
 
 ## 2. Understand the plan, then pause if anything is unclear
 
@@ -97,6 +98,7 @@ Once every acceptance criterion is satisfied AND lint / typecheck / tests / Play
 1. Open `docs/redesign/work-phases.md`.
 2. In the **Progress checklist** section, find the row for this work-item ID and flip `- [ ]` to `- [x]`.
 3. Commit the work-item changes and the checklist tick together — downstream agents read this file to verify dependencies, so an unticked-but-merged item will block them.
+4. Set your status file to `state: "done"` (`docs/redesign/.status/<id>.json`) so the orchestrator's `pnpm subagent-status` sees the item finished rather than abandoned.
 
 If you finished a phase's last item, **don't** advance to the next phase yourself — phases are merge barriers. Leave that call to the user. Flipping the last `[x]` does not make a phase _complete_: the orchestrator runs `pnpm phase-guard`, which refuses any phase whose items are all checked but which has no passing `phase-<id>-qa.md` on disk. Your tick is necessary but not sufficient.
 
