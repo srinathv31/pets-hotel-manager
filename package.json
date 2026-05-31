@@ -17,7 +17,9 @@
     "liveness": "node scripts/liveness-gate.mjs",
     "qa-check": "node scripts/qa-report-check.mjs",
     "phase-guard": "node scripts/phase-guard.mjs",
-    "hook-selftest": "node scripts/hook-selftest.mjs"
+    "hook-selftest": "node scripts/hook-selftest.mjs",
+    "precheck": "node scripts/orchestration-precheck.mjs",
+    "subagent-status": "node scripts/subagent-status.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
