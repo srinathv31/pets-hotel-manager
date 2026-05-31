@@ -4,11 +4,13 @@
 evidence. The goal is a workflow that catches these failure _classes_ on **any** project, portable to
 GitHub Copilot later.
 
-**Status:** both backbones built, validated, and **wired into the skills/agents.** Backbone A —
-`scripts/liveness-gate.mjs` (`pnpm liveness`). Backbone B — `scripts/qa-report-check.mjs`
-(`pnpm qa-check`). Remaining work is the orchestration-reliability tier (#5, #9) in the
-roadmap below — the mechanical guards (#6–#8) are now built and wired too (`pnpm phase-guard`,
-`pnpm hook-selftest`, and the lint hook with teeth).
+**Status:** all four roadmap tiers built, validated, and **wired into the skills/agents.**
+Backbone A — `scripts/liveness-gate.mjs` (`pnpm liveness`). Backbone B — `scripts/qa-report-check.mjs`
+(`pnpm qa-check`). Mechanical guards (#6–#8) — `pnpm phase-guard`, `pnpm hook-selftest`, and the lint
+hook with teeth. Orchestration reliability (#5, #9) — `pnpm precheck`, `pnpm subagent-status`, and a
+new `orchestrate` skill. Remaining is optional polish (retrofitting the 17 existing work-item briefs
+with the liveness criterion; the planner template already covers future ones) and the eventual
+Copilot port.
 
 ---
 
@@ -213,17 +215,17 @@ orchestration with QA fix-loops working as intended. **[reported, directionally 
 
 Ranked by impact (frequency × severity × _silentness_). Fix type: ▸ mechanical · ◇ disciplinary.
 
-| #   | Error point                                            | Backbone   | Fix                                                                          | Layer        | Evidence   |
-| --- | ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------- | ------------ | ---------- |
-| 1   | App freeze certified "ready to advance"                | A          | ▸ `pnpm liveness` gate (**built**)                                           | exec, QA, P6 | [verified] |
-| 2   | Agent confabulation — claims/quotes shipped as fact    | B          | ▸ evidence-or-reject + ◇ quote-integrity check                               | QA, all      | [verified] |
-| 3   | QA verified-around — loads page, never drives control  | A+B        | ▸ QA must drive every interactive control + cite artifact                    | QA           | [verified] |
-| 4   | Tooling-misattribution reflex (curl-200 = "fine")      | B          | ◇ hang = app-failure-until-proven; ▸ positive-control required; ban curl-200 | QA, exec     | [verified] |
-| 5   | Subagent hang / mid-work death (human flagged "stuck") | A (analog) | ▸ heartbeat + timeout + resumable handoff                                    | orchestrator | [verified] |
-| 6   | QA skipped/aborted — phase shipped with zero QA        | B          | ▸ phase-complete guard: no `[x]` without a QA artifact on disk               | orchestrator | [verified] |
-| 7   | Dead static-analysis hooks (lint/format no-op'd)       | B          | ▸ hook self-test on session start                                            | settings/CI  | [verified] |
-| 8   | Lint dismissed as "scaffold noise"                     | B          | ▸ split real vs scaffold ignore-list so real warnings are errors             | exec         | [verified] |
-| 9   | Orchestration drift — wrong phase, abandoned indep. QA | B          | ◇ phase-exists precheck; ◇ keep QA in a separate agent from the executor     | orchestrator | [verified] |
+| #   | Error point                                            | Backbone   | Fix                                                                                | Layer        | Evidence   |
+| --- | ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------- | ------------ | ---------- |
+| 1   | App freeze certified "ready to advance"                | A          | ▸ `pnpm liveness` gate (**built**)                                                 | exec, QA, P6 | [verified] |
+| 2   | Agent confabulation — claims/quotes shipped as fact    | B          | ▸ evidence-or-reject + ◇ quote-integrity check                                     | QA, all      | [verified] |
+| 3   | QA verified-around — loads page, never drives control  | A+B        | ▸ QA must drive every interactive control + cite artifact                          | QA           | [verified] |
+| 4   | Tooling-misattribution reflex (curl-200 = "fine")      | B          | ◇ hang = app-failure-until-proven; ▸ positive-control required; ban curl-200       | QA, exec     | [verified] |
+| 5   | Subagent hang / mid-work death (human flagged "stuck") | A (analog) | ▸ heartbeat + stale-detect + resumable handoff (**built**: `pnpm subagent-status`) | orchestrator | [verified] |
+| 6   | QA skipped/aborted — phase shipped with zero QA        | B          | ▸ phase-complete guard: no `[x]` without a QA artifact on disk                     | orchestrator | [verified] |
+| 7   | Dead static-analysis hooks (lint/format no-op'd)       | B          | ▸ hook self-test on session start                                                  | settings/CI  | [verified] |
+| 8   | Lint dismissed as "scaffold noise"                     | B          | ▸ split real vs scaffold ignore-list so real warnings are errors                   | exec         | [verified] |
+| 9   | Orchestration drift — wrong phase, abandoned indep. QA | B          | ◇ phase-exists precheck; ◇ keep QA in a separate agent from the executor           | orchestrator | [verified] |
 
 Note on #8: lint _was_ dismissed as scaffold noise **[verified]**, but the specific claim that lint had
 flagged the freeze's `useMemo` root cause is **confabulated [verified absent]**. The fix still stands;
@@ -262,9 +264,11 @@ the cited smoking gun does not.
 
 ## What this generalizes to (project-agnostic)
 
-- The gate, quote-checker, hook-self-test, and lint config are tool-agnostic scripts — same logic in
-  Claude Code, GitHub Copilot, or CI; only the binding differs (skills/agents now →
-  `.github/prompts/*` + a CI workflow later). The gate runs headless, so CI needs no display.
+- The gate, quote-checker, hook-self-test, phase-guard, dispatch-precheck, and subagent-status are all
+  tool-agnostic scripts (plain Node, zero/near-zero deps) — same logic in Claude Code, GitHub Copilot,
+  or CI; only the binding differs (skills/agents now → `.github/prompts/*` + a CI workflow later). The
+  gate runs headless, so CI needs no display. The orchestration scripts read the same plan files
+  (`work-phases.md`, briefs, `.status/`) regardless of which agent runtime drives them.
 - The durable principles, beyond these bugs:
   1. **Every quality gate needs at least one detector that does not share the subject's failure mode** —
      for the app, "rendered" ≠ "alive"; for an agent, "reported" ≠ "true."
