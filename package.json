@@ -19,7 +19,8 @@
     "phase-guard": "node scripts/phase-guard.mjs",
     "hook-selftest": "node scripts/hook-selftest.mjs",
     "precheck": "node scripts/orchestration-precheck.mjs",
-    "subagent-status": "node scripts/subagent-status.mjs"
+    "subagent-status": "node scripts/subagent-status.mjs",
+    "phase-items": "node scripts/phase-items.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
