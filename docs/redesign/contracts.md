@@ -312,3 +312,254 @@ This is not a typed surface — it's a comment placement contract. The literal s
 ```
 
 must appear in `src/app/api/bookings/route.ts` (the POST handler) and `src/app/api/bookings/[id]/route.ts` (the PATCH handler), placed where the conflict check would naturally go (after Zod parse, before the insert/update). Workshop docs in W5.3 reference this comment by exact string.
+
+---
+
+# Invoicing & Payments contracts (C9–C13)
+
+> Typed surfaces for the P7–P9 invoicing epic. Same rule as above: each contract has exactly one **producer** and one or more **consumers**; consumers must match these shapes exactly. All money is integer **cents**. Camel-case TS fields map to snake_case DB columns via the `queries.ts` row-mappers (rule 19 from `work-phases.md`).
+
+## C9 — Invoicing domain types and Zod schemas
+
+**Producer:** [[work-item-W7.1]]
+**Consumers:** [[work-item-W7.2]] queries, [[work-item-W7.3]] seed, all P8 API items, [[work-item-W8.4]] badge, all P9 UI items
+
+Appended to `src/lib/schemas.ts` (reuses the existing `IsoDateSchema`):
+
+```ts
+export const InvoiceStatusSchema = z.enum([
+  "draft",
+  "sent",
+  "paid",
+  "overdue",
+  "void",
+]);
+export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;
+
+export const PaymentMethodSchema = z.enum(["card", "cash", "transfer"]);
+export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
+
+export const InvoiceSchema = z.object({
+  id: z.string(),
+  bookingId: z.string(),
+  ownerId: z.string(),
+  status: InvoiceStatusSchema,
+  issuedDate: IsoDateSchema.nullable(), // null while draft
+  dueDate: IsoDateSchema.nullable(),
+  notes: z.string().nullable(),
+});
+export type Invoice = z.infer<typeof InvoiceSchema>;
+
+export const InvoiceLineItemSchema = z.object({
+  id: z.string(),
+  invoiceId: z.string(),
+  description: z.string().min(1),
+  quantity: z.number().int().positive(),
+  unitAmountCents: z.number().int().nonnegative(),
+});
+export type InvoiceLineItem = z.infer<typeof InvoiceLineItemSchema>;
+
+export const PaymentSchema = z.object({
+  id: z.string(),
+  invoiceId: z.string(),
+  amountCents: z.number().int().positive(),
+  method: PaymentMethodSchema,
+  paidDate: IsoDateSchema,
+});
+export type Payment = z.infer<typeof PaymentSchema>;
+
+// ── Input schemas (no id; for POST/PATCH) ──
+export const CreateInvoiceLineItemSchema = InvoiceLineItemSchema.omit({
+  id: true,
+  invoiceId: true,
+});
+export const CreateInvoiceSchema = InvoiceSchema.omit({ id: true }).extend({
+  lineItems: z.array(CreateInvoiceLineItemSchema).min(1),
+});
+// PATCH edits invoice fields only — NOT bookingId/ownerId, NOT line items.
+export const UpdateInvoiceSchema = InvoiceSchema.omit({
+  id: true,
+  bookingId: true,
+  ownerId: true,
+}).partial();
+export const CreatePaymentSchema = PaymentSchema.omit({
+  id: true,
+  invoiceId: true,
+});
+
+// ── Enriched read shapes (COMPUTED at read time — never stored, never in a Zod schema) ──
+export type InvoiceWithBalance = Invoice & {
+  totalCents: number;
+  paidCents: number;
+  balanceCents: number;
+  derivedStatus: InvoiceStatus; // effective status for display (adds paid/overdue)
+};
+export type InvoiceDetail = InvoiceWithBalance & {
+  lineItems: InvoiceLineItem[];
+  payments: Payment[];
+};
+```
+
+**Conventions:** camelCase TS ↔ snake_case columns (`bookingId`↔`booking_id`, `unitAmountCents`↔`unit_amount_cents`, `paidDate`↔`paid_date`). IDs are `crypto.randomUUID()` generated in the query layer on insert. `issuedDate`/`dueDate` are nullable ISO dates; `paidDate` is required.
+
+---
+
+## C10 — Money and invoice-status utilities
+
+**Producer:** [[work-item-W7.1]]
+**Consumers:** [[work-item-W7.2]] queries (the only caller of `deriveInvoiceStatus`); all P9 UI items + [[work-item-W8.4]] badge use `formatCents` / the `InvoiceStatus` labels
+
+Exports from `src/lib/money.ts` (pure, no DB, no React — fully unit-testable):
+
+```ts
+export function lineItemAmountCents(item: {
+  quantity: number;
+  unitAmountCents: number;
+}): number; // quantity * unitAmountCents
+export function invoiceTotalCents(
+  lineItems: Array<{ quantity: number; unitAmountCents: number }>,
+): number; // Σ lineItemAmountCents
+export function paymentsTotalCents(
+  payments: Array<{ amountCents: number }>,
+): number; // Σ amountCents
+export function balanceCents(totalCents: number, paidCents: number): number; // total - paid
+export function formatCents(cents: number): string; // 123456 -> "$1,234.56"; -500 -> "-$5.00"
+```
+
+Exports from `src/lib/invoice-status.ts` (pure):
+
+```ts
+import type { InvoiceStatus } from "@/lib/schemas";
+
+// Effective display status. `today` and `dueDate` are YYYY-MM-DD. Order matters:
+//   base === "void"                         -> "void"
+//   base === "draft"                        -> "draft"
+//   balanceCents <= 0                       -> "paid"
+//   dueDate !== null && dueDate < today     -> "overdue"
+//   otherwise                               -> "sent"
+export function deriveInvoiceStatus(
+  base: InvoiceStatus,
+  balanceCents: number,
+  dueDate: string | null,
+  today: string,
+): InvoiceStatus;
+```
+
+Colocated tests `money.test.ts` and `invoice-status.test.ts` are part of W7.1 (these are the epic's business-logic units — cents math + status derivation, the analogue of the booking overlap helper). Do **not** confuse these with the workshop's deliberately-missing room-availability tests (rule 10) — those remain unwritten.
+
+---
+
+## C11 — Invoicing query helpers
+
+**Producer:** [[work-item-W7.2]]
+**Consumers:** all P8 API items; P9 server components (list/detail/new/dashboard pages may call these directly instead of `fetch`-ing, mirroring the bookings pages)
+
+Appended to `src/lib/queries.ts`:
+
+```ts
+export function listInvoices(filters?: {
+  status?: InvoiceStatus;
+  ownerId?: string;
+}): InvoiceWithBalance[];
+export function getInvoice(id: string): InvoiceDetail | null;
+export function createInvoice(
+  input: z.infer<typeof CreateInvoiceSchema>,
+): InvoiceDetail;
+export function updateInvoice(
+  id: string,
+  input: z.infer<typeof UpdateInvoiceSchema>,
+): InvoiceDetail | null;
+export function deleteInvoice(id: string): boolean;
+export function listPayments(invoiceId: string): Payment[];
+export function createPayment(
+  invoiceId: string,
+  input: z.infer<typeof CreatePaymentSchema>,
+): Payment | null; // null if the invoice does not exist
+```
+
+**Behavioral contract (load-bearing):**
+
+- `createInvoice` inserts the invoice **and** its line items in a single `db.transaction(...)`, then returns the enriched `InvoiceDetail`.
+- Enrichment (`totalCents`, `paidCents`, `balanceCents`, `derivedStatus`) is computed via C10. `derivedStatus` uses `today = format(new Date(), "yyyy-MM-dd")` computed inside the query.
+- The **`status` filter applies to `derivedStatus`** (so filtering `overdue`/`paid` works even though those are never stored). Filter `ownerId` in SQL; apply the `status` filter in JS after enrichment.
+- `createPayment` returns `null` when the invoice id is unknown so the route can map it to a 404.
+- `deleteInvoice` relies on `ON DELETE CASCADE` (C12 schema) to remove line items and payments.
+
+---
+
+## C12 — Invoicing REST API surfaces and schema
+
+**Producer:** P8 items (routes); the 3 tables are added to `src/lib/schema.sql` by [[work-item-W7.1]]
+**Consumers:** P9 UI items
+
+Routes (all Zod-validated; errors use the existing `{ error, details }` envelope and `src/lib/api.ts` helpers — C3):
+
+```
+GET    /api/invoices                  -> InvoiceWithBalance[]
+  ?status=draft|sent|paid|overdue|void   (filters on DERIVED status)
+  ?owner=<ownerId>
+POST   /api/invoices    body: CreateInvoiceSchema -> InvoiceDetail (201)
+
+GET    /api/invoices/[id]             -> InvoiceDetail | 404
+PATCH  /api/invoices/[id]  body: UpdateInvoiceSchema -> InvoiceDetail | 404
+DELETE /api/invoices/[id]            -> 200 { ok: true } | 404   (cascades line items + payments)
+
+GET    /api/invoices/[id]/payments            -> Payment[] | 404
+POST   /api/invoices/[id]/payments  body: CreatePaymentSchema -> Payment (201) | 404
+```
+
+Status codes follow C3 (200/201/400/404/500). **Query param names are exactly `status` and `owner`.** Route handler params are async in Next.js 16 — the second arg is `{ params }: { params: Promise<{ id: string }> }` and must be `await`ed (see `node_modules/next/dist/docs/`).
+
+Tables added to `src/lib/schema.sql` (idempotent `CREATE TABLE IF NOT EXISTS`; `foreign_keys = ON` is already set in `db.ts`, so cascades fire):
+
+```sql
+CREATE TABLE IF NOT EXISTS invoices (
+  id TEXT PRIMARY KEY,
+  booking_id TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  owner_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK (status IN ('draft','sent','paid','overdue','void')),
+  issued_date TEXT,
+  due_date TEXT,
+  notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS invoice_line_items (
+  id TEXT PRIMARY KEY,
+  invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+  description TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit_amount_cents INTEGER NOT NULL CHECK (unit_amount_cents >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  method TEXT NOT NULL CHECK (method IN ('card','cash','transfer')),
+  paid_date TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_invoices_owner ON invoices(owner_id);
+CREATE INDEX IF NOT EXISTS idx_invoices_booking ON invoices(booking_id);
+CREATE INDEX IF NOT EXISTS idx_line_items_invoice ON invoice_line_items(invoice_id);
+CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
+```
+
+These three `CREATE TABLE` blocks are **appended** below the existing tables in `schema.sql` — the bookings/pets/owners/rooms definitions are not touched (rule 19).
+
+---
+
+## C13 — Invoice status badge component
+
+**Producer:** [[work-item-W8.4]]
+**Consumers:** [[work-item-W9.1]] list, [[work-item-W9.2]] detail, [[work-item-W9.4]] dashboard card
+
+Exports from `src/components/invoices/invoice-status-badge.tsx`:
+
+```ts
+export function InvoiceStatusBadge(props: {
+  status: InvoiceStatus;
+}): JSX.Element;
+```
+
+Mirrors `booking-status-badge.tsx`: a `Record<InvoiceStatus, { label, variant }>` config rendered through the shadcn `Badge`. Theme tokens / `Badge` variants only — no hex. Suggested mapping (tune to the warm theme): `draft → outline`, `sent → default`, `paid → secondary`, `overdue → destructive`, `void → outline` (muted). The component receives an already-**derived** status; it never computes one.

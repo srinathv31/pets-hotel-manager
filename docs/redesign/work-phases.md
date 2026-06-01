@@ -95,3 +95,63 @@ Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirro
 ### P6 — Smoke test
 
 - [x] W6.1 — Playwright walkthrough; fix defects
+
+---
+
+# Feature epic: Invoicing & Payments (P7–P9)
+
+> Appended after the original P0–P6 build (now complete) — **do not edit or re-run P0–P6.** This epic adds a new vertical: staff generate an invoice for a booking, add line items, send it, and record payments against it until paid. Each invoice shows a balance (total − payments) and a derived status. The orchestrator runs only P7 → P8 → P9; `phase-items.mjs` reads this file per-phase, so the new rows/checklist below coexist cleanly with the completed phases above.
+
+This epic reuses every architectural rule above (1–16). The rules below are **additional** constraints specific to invoicing; they do not relax any earlier rule.
+
+## Architectural rules (invoicing addendum)
+
+17. **Money is integer cents end to end.** Every monetary value is an `INTEGER` column and a `number` of cents in TS — never a float, never a dollar string in storage or transport. Formatting to `"$1,234.56"` happens only at the view edge via `formatCents()` (C10). No `parseFloat` on money; no `* 100` scattered through the code.
+18. **Derived values are never stored.** `totalCents` (sum of line items), `paidCents` (sum of payments), `balanceCents` (= total − paid), and the **effective** status are computed at read time (C10/C11). The `invoices.status` column stores only the staff-set _base intent_ (`draft` / `sent` / `void`); `paid` and `overdue` are derived for display and never written by a create/patch. The column's `CHECK` still permits all five values (data-model fidelity), but the app sets only the three base states.
+19. **READ-ONLY on existing entities.** Do not modify the `bookings`, `pets`, `owners`, or `rooms` tables, their queries, or their routes. Invoicing references `bookings(id)` and `owners(id)` by foreign key only. **Do not touch, move, or implement the `// TODO: validate room availability` anchor** (rule 9 still governs). Resolving an owner from a booking is read-only (`booking → pet → owner`).
+20. **Idempotent seed extends, never rewrites.** `pnpm seed` gains a handful of invoices, line items, and payments spanning every status (draft, sent, paid, overdue, void). The wipe/reinsert stays idempotent and respects FK order (delete `payments` → `invoice_line_items` → `invoices` before `bookings`; insert after `bookings`).
+21. **One editor per shared file.** `schema.sql`, `schemas.ts`, `queries.ts`, `seed.ts`, `seed-data.ts`, `app-header.tsx`, and `app/page.tsx` are each edited by exactly one work-item in this epic. Cross-item shared _creations_ (money utils, status badge) live in an earlier phase behind a merge barrier — never as a sibling of their consumers in a parallel phase.
+
+---
+
+## Phase table
+
+| Phase | Delivers                                                                                 | Items                  | Mode       |
+| ----- | ---------------------------------------------------------------------------------------- | ---------------------- | ---------- |
+| P7    | Data layer: 3 tables, Zod schemas, money + status utils (tested), queries, extended seed | W7.1 → W7.2 → W7.3     | sequential |
+| P8    | REST API for invoices + payments (Zod-validated), plus the shared invoice status badge   | W8.1, W8.2, W8.3, W8.4 | parallel   |
+| P9    | Four UI surfaces: list (status filter), detail (+ record-payment), new (form), dashboard | W9.1, W9.2, W9.3, W9.4 | parallel   |
+
+**Dependencies:**
+
+- P7 depends on the completed P0–P6 build (schema, db client, api helper, app shell all exist).
+- P8 depends on P7 (routes import `queries.ts`, `schemas.ts`, `money.ts`; badge imports the `InvoiceStatus` type).
+- P9 depends on P8 (every page renders the status badge from P8; the dialog and form POST to P8's routes). Server pages also read P7 queries directly.
+
+Within a phase, items marked `parallel` execute concurrently in separate sub-agents because their `Files this item creates / edits` sets do not overlap. P7's items are `sequential`: each imports the previous, so they run in `Depends on` order even though their file sets are disjoint.
+
+---
+
+## Progress checklist
+
+Execution agents flip `- [ ]` to `- [x]` in their own work-item file _and_ mirror that change here. The orchestrator gates phase transitions on this list plus a passing `docs/redesign/phase-<id>-qa.md`.
+
+### P7 — Data layer & shared helpers
+
+- [ ] W7.1 — Schema (3 tables), Zod schemas, money + status utils with colocated tests
+- [ ] W7.2 — Invoice & payment query helpers (`queries.ts`)
+- [ ] W7.3 — Extend idempotent seed with invoices, line items, payments across statuses
+
+### P8 — REST API + shared status badge
+
+- [ ] W8.1 — `GET|POST /api/invoices` (status + owner filter, create with line items)
+- [ ] W8.2 — `GET|PATCH|DELETE /api/invoices/[id]`
+- [ ] W8.3 — `GET|POST /api/invoices/[id]/payments`
+- [ ] W8.4 — `InvoiceStatusBadge` shared presentational component
+
+### P9 — Invoices pages & dashboard
+
+- [ ] W9.1 — `/invoices` list: status filter + react-table, balance + badge per row, nav link
+- [ ] W9.2 — `/invoices/[id]` detail: line items, payments, balance, Record-payment dialog
+- [ ] W9.3 — `/invoices/new` create form: pick booking → prefill owner, add line items
+- [ ] W9.4 — Dashboard "Outstanding balances" card on `/`
