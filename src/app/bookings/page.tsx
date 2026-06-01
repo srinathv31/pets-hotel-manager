@@ -22,7 +22,7 @@ export default async function BookingsPage() {
       description={`${bookings.length} booking${bookings.length !== 1 ? "s" : ""}`}
       actions={<NewBookingDialog pets={pets} rooms={rooms} />}
     >
-      <BookingsDataTable initialBookings={bookings} pets={pets} rooms={rooms} />
+      <BookingsDataTable bookings={bookings} pets={pets} rooms={rooms} />
     </PageContainer>
   );
 }

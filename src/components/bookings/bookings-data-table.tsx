@@ -9,10 +9,12 @@ import {
 import { format, parseISO } from "date-fns";
 import { MoreHorizontal, Trash2, Eye, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { filterBookings } from "@/components/bookings/filter-bookings";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -45,7 +47,7 @@ interface BookingRow extends Booking {
 }
 
 interface BookingsDataTableProps {
-  initialBookings: Booking[];
+  bookings: Booking[];
   pets: Pet[];
   rooms: Room[];
 }
@@ -59,14 +61,14 @@ const STATUS_OPTIONS: { value: BookingStatus | "all"; label: string }[] = [
 ];
 
 export function BookingsDataTable({
-  initialBookings,
+  bookings,
   pets,
   rooms,
 }: BookingsDataTableProps) {
-  const petMap = new Map(pets.map((p) => [p.id, p]));
-  const roomMap = new Map(rooms.map((r) => [r.id, r]));
+  const router = useRouter();
+  const petMap = useMemo(() => new Map(pets.map((p) => [p.id, p])), [pets]);
+  const roomMap = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
 
-  const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [statusFilter, setStatusFilter] = useState<BookingStatus | "all">(
     "all",
   );
@@ -75,159 +77,130 @@ export function BookingsDataTable({
   const [toDate, setToDate] = useState<Date | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
 
-  // Debounce ref for date changes
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const fetchBookings = useCallback(
-    async (params: {
-      status: BookingStatus | "all";
-      roomId: string;
-      from: Date | undefined;
-      to: Date | undefined;
-    }) => {
-      const query = new URLSearchParams();
-      if (params.status !== "all") query.set("status", params.status);
-      if (params.roomId !== "all") query.set("roomId", params.roomId);
-      if (params.from) query.set("from", format(params.from, "yyyy-MM-dd"));
-      if (params.to) query.set("to", format(params.to, "yyyy-MM-dd"));
-
-      const res = await fetch(`/api/bookings?${query.toString()}`);
-      if (!res.ok) {
-        toast.error("Failed to load bookings");
-        return;
-      }
-      const data = (await res.json()) as Booking[];
-      startTransition(() => {
-        setBookings(data);
-      });
-    },
-    [],
-  );
-
-  // Re-fetch when non-date filters change immediately
-  useEffect(() => {
-    void fetchBookings({
-      status: statusFilter,
-      roomId: roomFilter,
-      from: fromDate,
-      to: toDate,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, roomFilter]);
-
-  // Debounce date filter changes (200ms)
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      void fetchBookings({
+  // Filter the already-loaded bookings in memory — no network round-trip.
+  // Mirrors the SQL semantics of `listBookings` (src/lib/queries.ts).
+  const filtered = useMemo(
+    () =>
+      filterBookings(bookings, {
         status: statusFilter,
         roomId: roomFilter,
-        from: fromDate,
-        to: toDate,
-      });
-    }, 200);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromDate, toDate]);
+        from: fromDate ? format(fromDate, "yyyy-MM-dd") : undefined,
+        to: toDate ? format(toDate, "yyyy-MM-dd") : undefined,
+      }),
+    [bookings, statusFilter, roomFilter, fromDate, toDate],
+  );
 
   function clearDateFilters() {
     setFromDate(undefined);
     setToDate(undefined);
   }
 
-  async function handleDelete(id: string) {
-    const res = await fetch(`/api/bookings/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      toast.error(err.error ?? "Could not delete booking");
-      return;
-    }
-    toast.success("Booking deleted");
-    void fetchBookings({
-      status: statusFilter,
-      roomId: roomFilter,
-      from: fromDate,
-      to: toDate,
-    });
-  }
+  const handleDelete = useCallback(
+    async (id: string) => {
+      const res = await fetch(`/api/bookings/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        toast.error(err.error ?? "Could not delete booking");
+        return;
+      }
+      toast.success("Booking deleted");
+      // Re-run the server component to pull the fresh list (same pattern as
+      // booking-form's create flow).
+      startTransition(() => {
+        router.refresh();
+      });
+    },
+    [router],
+  );
 
-  const rows: BookingRow[] = bookings.map((b) => ({
-    ...b,
-    petName: petMap.get(b.petId)?.name ?? b.petId,
-    roomName: roomMap.get(b.roomId)?.name ?? b.roomId,
-  }));
+  // Stable reference unless the filtered set or lookup maps change — react-table
+  // re-renders unboundedly if `data` is a fresh array on every render.
+  const rows = useMemo<BookingRow[]>(
+    () =>
+      filtered.map((b) => ({
+        ...b,
+        petName: petMap.get(b.petId)?.name ?? b.petId,
+        roomName: roomMap.get(b.roomId)?.name ?? b.roomId,
+      })),
+    [filtered, petMap, roomMap],
+  );
 
-  const columns: ColumnDef<BookingRow>[] = [
-    {
-      accessorKey: "petName",
-      header: "Pet",
-      cell: ({ row }) => (
-        <Link
-          href={`/pets/${row.original.petId}`}
-          className="text-primary underline-offset-4 hover:underline"
-        >
-          {row.original.petName}
-        </Link>
-      ),
-    },
-    {
-      accessorKey: "roomName",
-      header: "Room",
-      cell: ({ row }) => row.original.roomName,
-    },
-    {
-      accessorKey: "checkIn",
-      header: "Check-in",
-      cell: ({ row }) => format(parseISO(row.original.checkIn), "MMM d, yyyy"),
-    },
-    {
-      accessorKey: "checkOut",
-      header: "Check-out",
-      cell: ({ row }) => format(parseISO(row.original.checkOut), "MMM d, yyyy"),
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => <BookingStatusBadge status={row.original.status} />,
-    },
-    {
-      id: "actions",
-      header: "",
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Actions">
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href={`/bookings/${row.original.id}`}>
-                <Eye className="size-4" />
-                View
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href={`/bookings/${row.original.id}`}>
-                <Pencil className="size-4" />
-                Edit
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => void handleDelete(row.original.id)}
-            >
-              <Trash2 className="size-4" />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ];
+  // Stable reference — see `rows` above; the columns must not be rebuilt every
+  // render either. Only `handleDelete` (stable) is closed over.
+  const columns = useMemo<ColumnDef<BookingRow>[]>(
+    () => [
+      {
+        accessorKey: "petName",
+        header: "Pet",
+        cell: ({ row }) => (
+          <Link
+            href={`/pets/${row.original.petId}`}
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            {row.original.petName}
+          </Link>
+        ),
+      },
+      {
+        accessorKey: "roomName",
+        header: "Room",
+        cell: ({ row }) => row.original.roomName,
+      },
+      {
+        accessorKey: "checkIn",
+        header: "Check-in",
+        cell: ({ row }) =>
+          format(parseISO(row.original.checkIn), "MMM d, yyyy"),
+      },
+      {
+        accessorKey: "checkOut",
+        header: "Check-out",
+        cell: ({ row }) =>
+          format(parseISO(row.original.checkOut), "MMM d, yyyy"),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => <BookingStatusBadge status={row.original.status} />,
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: ({ row }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="Actions">
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link href={`/bookings/${row.original.id}`}>
+                  <Eye className="size-4" />
+                  View
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={`/bookings/${row.original.id}`}>
+                  <Pencil className="size-4" />
+                  Edit
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => void handleDelete(row.original.id)}
+              >
+                <Trash2 className="size-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ],
+    [handleDelete],
+  );
 
   const table = useReactTable({
     data: rows,
